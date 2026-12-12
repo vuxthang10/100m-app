@@ -1,0 +1,174 @@
+@import "tailwindcss";
+
+@theme inline {
+  /* ===== Alpine Forest Colors (100m_trail_design_system.md) ===== */
+  --color-primary: #012D1D;
+  --color-on-primary: #FFFFFF;
+  --color-primary-container: #1B4332;
+  --color-on-primary-container: #C1ECD4;
+
+  --color-secondary: #A73918;
+  --color-on-secondary: #FFFFFF;
+  --color-secondary-container: #FFDBD1;
+  --color-on-secondary-container: #601500;
+
+  --color-tertiary: #002D1C;
+  --color-on-tertiary: #FFFFFF;
+  --color-tertiary-container: #B1F0CE;
+  --color-on-tertiary-container: #003824;
+
+  --color-error: #BA1A1A;
+  --color-on-error: #FFFFFF;
+  --color-error-container: #FFDAD6;
+  --color-on-error-container: #93000A;
+
+  --color-warning: #904D00;
+  --color-on-warning: #FFFFFF;
+  --color-warning-container: #FFDCC3;
+  --color-on-warning-container: #2F1500;
+
+  --color-success: #1B6D24;
+  --color-on-success: #FFFFFF;
+  --color-success-container: #A3F69C;
+  --color-on-success-container: #002204;
+
+  --color-background: #F3FBF3;
+  --color-on-background: #161D19;
+  --color-surface: #F3FBF3;
+  --color-surface-dim: #D4DCD4;
+  --color-surface-bright: #FFFFFF;
+  --color-surface-container-lowest: #FFFFFF;
+  --color-surface-container-low: #EEF6EE;
+  --color-surface-container: #E8F0E8;
+  --color-surface-container-high: #E2EAE2;
+  --color-surface-container-highest: #DDE5DD;
+  --color-on-surface: #161D19;
+  --color-surface-variant: #DDE4DE;
+  --color-on-surface-variant: #414844;
+  --color-outline: #717973;
+  --color-outline-variant: #C1C8C2;
+  --color-inverse-surface: #2B322D;
+  --color-inverse-on-surface: #EBF3EB;
+  --color-inverse-primary: #A5D0B9;
+
+  /* ===== Typography Families ===== */
+  --font-display: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-headline: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-title: var(--font-be-vietnam), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-be-vietnam), ui-sans-serif, system-ui, sans-serif;
+  --font-label: var(--font-be-vietnam), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-be-vietnam), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+
+  /* ===== Typography Scale ===== */
+  --text-display-lg: 2.5rem;
+  --text-display-lg--line-height: 2.75rem;
+  --text-display-lg--letter-spacing: -0.047rem;
+  --text-display-lg--font-weight: 700;
+
+  --text-display-lg-mobile: 1.75rem;
+  --text-display-lg-mobile--line-height: 2.125rem;
+  --text-display-lg-mobile--letter-spacing: -0.031rem;
+  --text-display-lg-mobile--font-weight: 700;
+
+  --text-headline-lg: 1.75rem;
+  --text-headline-lg--line-height: 2.125rem;
+  --text-headline-lg--letter-spacing: -0.022rem;
+  --text-headline-lg--font-weight: 700;
+
+  --text-headline-md: 1.375rem;
+  --text-headline-md--line-height: 1.75rem;
+  --text-headline-md--letter-spacing: -0.016rem;
+  --text-headline-md--font-weight: 600;
+
+  --text-title-lg: 1.125rem;
+  --text-title-lg--line-height: 1.5rem;
+  --text-title-lg--letter-spacing: -0.009rem;
+  --text-title-lg--font-weight: 600;
+
+  --text-title-md: 1rem;
+  --text-title-md--line-height: 1.375rem;
+  --text-title-md--font-weight: 600;
+
+  --text-body-lg: 1rem;
+  --text-body-lg--line-height: 1.5rem;
+  --text-body-lg--font-weight: 400;
+
+  --text-body-md: 0.875rem;
+  --text-body-md--line-height: 1.25rem;
+  --text-body-md--font-weight: 400;
+
+  --text-label-lg: 0.875rem;
+  --text-label-lg--line-height: 1.25rem;
+  --text-label-lg--letter-spacing: 0.006rem;
+  --text-label-lg--font-weight: 600;
+
+  --text-label-md: 0.75rem;
+  --text-label-md--line-height: 1rem;
+  --text-label-md--letter-spacing: 0.0125rem;
+  --text-label-md--font-weight: 600;
+
+  --text-label-sm: 0.6875rem;
+  --text-label-sm--line-height: 0.875rem;
+  --text-label-sm--letter-spacing: 0.01875rem;
+  --text-label-sm--font-weight: 500;
+
+  --text-mono-lg: 1.5rem;
+  --text-mono-lg--line-height: 1.875rem;
+  --text-mono-lg--letter-spacing: -0.016rem;
+  --text-mono-lg--font-weight: 700;
+
+  --text-mono-md: 0.875rem;
+  --text-mono-md--line-height: 1.25rem;
+  --text-mono-md--font-weight: 700;
+
+  --text-mono-sm: 0.75rem;
+  --text-mono-sm--line-height: 1rem;
+  --text-mono-sm--font-weight: 400;
+
+  /* ===== Spacing Tokens ===== */
+  --spacing-gutter-xs: 4px;
+  --spacing-gutter-sm: 8px;
+  --spacing-gutter-md: 16px;
+  --spacing-gutter-lg: 24px;
+  --spacing-gutter-xl: 32px;
+  --spacing-section: 40px;
+  --spacing-page-margin: 24px;
+
+  /* ===== Shapes ===== */
+  --radius-sm: 6px;
+  --radius-DEFAULT: 12px;
+  --radius-md: 16px;
+  --radius-lg: 20px;
+  --radius-full: 9999px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Precision Topo subtle scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #C1C8C2;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #717973;
+}
