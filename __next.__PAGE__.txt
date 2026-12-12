@@ -1,0 +1,28 @@
+1:"$Sreact.fragment"
+3:"/100m-app/_next/static/chunks/12zzghlqdi8c5.js"
+4:I[39756,["$3"],"default"]
+5:I[37457,["$3"],"default"]
+9:I[47257,["$3"],"ClientPageRoot"]
+a:"/100m-app/_next/static/chunks/37yebaszefs_p.js"
+b:I[52683,["$3","$a"],"default"]
+e:I[97367,["$3"],"OutletBoundary"]
+f:"$Sreact.suspense"
+12:"ViewportBoundary"
+13:I[97367,["$3"],"$12"]
+14:"MetadataBoundary"
+15:I[97367,["$3"],"$14"]
+16:I[27201,["$3"],"IconMark"]
+:HL["/100m-app/_next/static/chunks/157jqt2-bj-ae.css","style"]
+2:["$","div",null,{"style":{"padding":"16px","background":"#012D1D","color":"#FFFFFF","fontSize":"14px"},"children":"Blazzie cần bật JavaScript để tương tác với biểu đồ tích luỹ, bản đồ giải phẫu và phân tích GPX."}]
+7:X
+8:[["children",{"s":"__PAGE__","h":160,"d":{"r":["$","$1","c",{"children":[["$","$L9",null,{"Component":"$b","serverProvidedParams":{"searchParams":{},"params":{},"promises":["$@c","$@d"]}}],[["$","script","script-0",{"src":"/100m-app/_next/static/chunks/37yebaszefs_p.js","async":true}]],["$","$Le",null,{"children":["$","$f",null,{"name":"Next.MetadataOutlet","children":"$@10"}]}]]}],"p":"$@11","v":null,"s":"$7"}}]]
+0:{"t":{"t":{"s":"","h":80,"d":{"r":["$","$1","c",{"children":[[["$","link","0",{"rel":"stylesheet","href":"/100m-app/_next/static/chunks/157jqt2-bj-ae.css","precedence":"next"}],["$","script","script-0",{"src":"/100m-app/_next/static/chunks/12zzghlqdi8c5.js","async":true}]],["$","html",null,{"lang":"vi","suppressHydrationWarning":true,"className":"EQuX0G_variable UENMEa_variable h-full antialiased","children":["$","body",null,{"className":"min-h-full bg-[var(--ground)] text-[var(--ink)] font-sans selection:bg-[var(--accent-soft)] selection:text-[var(--ink)]","children":[["$","noscript",null,{"children":"$2"}],["$","$L4",null,{"parallelRouterKey":"children","template":["$","$L5",null,{}],"notFound":[[["$","title",null,{"children":"404: This page could not be found."}],["$","div",null,{"style":{"fontFamily":"system-ui,\"Segoe UI\",Roboto,Helvetica,Arial,sans-serif,\"Apple Color Emoji\",\"Segoe UI Emoji\"","height":"100vh","textAlign":"center","display":"flex","flexDirection":"column","alignItems":"center","justifyContent":"center"},"children":["$","div",null,{"children":[["$","style",null,{"dangerouslySetInnerHTML":{"__html":"body{color:#000;background:#fff;margin:0}.next-error-h1{border-right:1px solid rgba(0,0,0,.3)}@media (prefers-color-scheme:dark){body{color:#fff;background:#000}.next-error-h1{border-right:1px solid rgba(255,255,255,.3)}}"}}],["$","h1",null,{"className":"next-error-h1","style":{"display":"inline-block","margin":"0 20px 0 0","padding":"0 23px 0 0","fontSize":24,"fontWeight":500,"verticalAlign":"top","lineHeight":"49px"},"children":404}],["$","div",null,{"style":{"display":"inline-block"},"children":["$","h2",null,{"style":{"fontSize":14,"fontWeight":400,"lineHeight":"49px","margin":0},"children":"This page could not be found."}]}]]}]}]],[]]}]]}]}]]}],"p":"$@6","v":null,"s":"$7"},"c":"$Q8"},"h":{"r":["$","$1","h",{"children":[null,["$","$L13",null,{"children":[["$","meta","0",{"charSet":"utf-8"}],["$","meta","1",{"name":"viewport","content":"width=device-width, initial-scale=1"}],["$","meta","2",{"name":"theme-color","content":"#012D1D","media":"(prefers-color-scheme: light)"}],["$","meta","3",{"name":"theme-color","content":"#09130F","media":"(prefers-color-scheme: dark)"}]]}],["$","$L15",null,{"children":[["$","div",null,{"hidden":true,"children":["$","$f",null,{"name":"Next.Metadata","children":[["$","title","0",{"children":"Blazzie — 100-Mile Trail Preparation"}],["$","meta","1",{"name":"description","content":"Nhật ký huấn luyện chạy trail 100 mile lấy giải đấu mục tiêu làm trung tâm: Races đặt yêu cầu, Training xếp bài có duyệt tay, Dashboard đo tích luỹ km và m D+."}],["$","meta","2",{"property":"og:title","content":"Blazzie — 100-Mile Trail Preparation"}],["$","meta","3",{"property":"og:description","content":"Tích luỹ km & m D+, lịch tập 100M có duyệt tay, bản đồ giải phẫu và phân tích GPX/Review từ Coros MCP."}],["$","meta","4",{"property":"og:locale","content":"vi_VN"}],["$","meta","5",{"property":"og:image","content":"https://vuxthang10.github.io/100m-app/og.png"}],["$","meta","6",{"property":"og:image:width","content":"1200"}],["$","meta","7",{"property":"og:image:height","content":"630"}],["$","meta","8",{"property":"og:image:alt","content":"Blazzie 100-Mile Trail App"}],["$","meta","9",{"property":"og:type","content":"website"}],["$","meta","10",{"name":"twitter:card","content":"summary_large_image"}],["$","meta","11",{"name":"twitter:title","content":"Blazzie — 100-Mile Trail Preparation"}],["$","meta","12",{"name":"twitter:description","content":"Tích luỹ km & m D+, lịch tập 100M có duyệt tay, bản đồ giải phẫu và phân tích GPX/Review từ Coros MCP."}],["$","meta","13",{"name":"twitter:image","content":"https://vuxthang10.github.io/100m-app/og.png"}],["$","meta","14",{"name":"twitter:image:alt","content":"Blazzie 100-Mile Trail App"}],["$","meta","15",{"name":"twitter:image:width","content":"1200"}],["$","meta","16",{"name":"twitter:image:height","content":"630"}],["$","link","17",{"rel":"icon","href":"/100m-app/favicon.svg","type":"image/svg+xml"}],["$","link","18",{"rel":"icon","href":"/100m-app/icon-512.png","sizes":"512x512","type":"image/png"}],["$","link","19",{"rel":"apple-touch-icon","href":"/100m-app/apple-touch-icon.png","sizes":"180x180","type":"image/png"}],["$","$L16","20",{}]]}]}],null]}],["$","meta",null,{"name":"next-size-adjust","content":""}]]}],"p":"$@17","v":null,"s":"$7"}},"u":"$@18","b":"rTEDrVV2lcoUkd-2WLjYH"}
+c:{}
+d:"$8:0:1:d:r:props:children:0:props:serverProvidedParams:params"
+10:null
+7:300
+18:true
+7:C
+6:"$undefined"
+17:"$undefined"
+11:"$undefined"
