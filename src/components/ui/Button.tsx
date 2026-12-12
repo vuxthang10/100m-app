@@ -27,9 +27,9 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
-  sm: 'px-gutter-sm py-gutter-xs text-label-md rounded',
-  md: 'px-gutter-md py-gutter-sm text-label-md rounded',
-  lg: 'px-gutter-md py-2.5 text-label-lg rounded',
+  sm: 'px-gutter-sm py-gutter-xs text-label-md rounded-[12px]',
+  md: 'px-gutter-md py-gutter-sm text-label-md rounded-[12px]',
+  lg: 'px-gutter-md py-2.5 text-label-lg rounded-[12px]',
 };
 
 export function Button({

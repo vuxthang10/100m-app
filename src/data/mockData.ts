@@ -46,6 +46,10 @@ export interface DashboardMetricsData {
   };
 }
 
+const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
+
+export const ANATOMY_IMAGE_URL = `${BASE_PATH}/images/anatomy_lower_limb.jpg`;
+
 export interface MockRaceItem {
   id: 'utmb' | 'vmm' | 'doi';
   shortCode: string;
@@ -60,6 +64,7 @@ export interface MockRaceItem {
   highestPeakLabel: string;
   highestPeakShort: string;
   badgeText: string;
+  imageUrl: string;
   terrainDesktop: string;
   terrainMobile: string;
   weatherDesktop: string;
@@ -226,6 +231,7 @@ export const RACES_MOCK: MockRaceItem[] = [
     highestPeakLabel: 'Đỉnh cao nhất: 2,537m (Grand Col Ferret)',
     highestPeakShort: 'Đỉnh cao nhất: 2,537m',
     badgeText: '100M',
+    imageUrl: `${BASE_PATH}/images/race_utmb_chamonix.jpg`,
     terrainDesktop: 'Đá sỏi kỹ thuật, dốc dài liên tục, nhiều đoạn đổ dốc 1,000m+.',
     terrainMobile: 'Đá sỏi kỹ thuật, dốc dài liên tục',
     weatherDesktop: 'Thung lũng 18°C · Đêm trên đèo 2°C, gió lớn và có thể mưa tuyết.',
@@ -273,6 +279,7 @@ export const RACES_MOCK: MockRaceItem[] = [
     highestPeakLabel: 'Đỉnh cao nhất: 2,245m (Silver Ridge)',
     highestPeakShort: 'Đỉnh cao nhất: 2,245m',
     badgeText: '100M',
+    imageUrl: `${BASE_PATH}/images/race_vmm_sapa.jpg`,
     terrainDesktop: 'Đất sét trơn trượt khi mưa, bậc đá rêu, ruộng bậc thang gắt.',
     terrainMobile: 'Đất sét trơn trượt, bậc đá rêu, ruộng bậc thang',
     weatherDesktop: 'Ngày 24°C độ ẩm cao · Đêm 14°C, sương mù dày.',
@@ -320,6 +327,7 @@ export const RACES_MOCK: MockRaceItem[] = [
     highestPeakLabel: 'Đỉnh cao nhất: 2,565m (Doi Inthanon)',
     highestPeakShort: 'Đỉnh cao nhất: 2,565m',
     badgeText: '100M',
+    imageUrl: `${BASE_PATH}/images/race_doi_inthanon.jpg`,
     terrainDesktop: 'Rừng mây ẩm ướt, rễ cây chằng chịt, dốc dựng đứng liên hoàn.',
     terrainMobile: 'Rừng mây ẩm, rễ cây, dốc dựng đứng',
     weatherDesktop: 'Ngày 22°C · Đêm đỉnh 8°C, ẩm 90%.',
@@ -438,7 +446,7 @@ export const ANATOMY_MUSCLES_MOCK: MockMuscleDetail[] = [
   {
     id: 'quads',
     pinNumber: '1',
-    pinPositionClass: 'top-[28%] left-[24%]',
+    pinPositionClass: 'top-[32%] left-[36%]',
     pinTone: 'primary',
     buttonLabelDesktop: 'Cơ tứ đầu đùi (Quads)',
     buttonLabelMobile: 'Cơ tứ đầu đùi (Quads)',
@@ -452,7 +460,7 @@ export const ANATOMY_MUSCLES_MOCK: MockMuscleDetail[] = [
   {
     id: 'itb',
     pinNumber: '2',
-    pinPositionClass: 'top-[36%] right-[18%]',
+    pinPositionClass: 'top-[33%] right-[28%]',
     pinTone: 'primary',
     buttonLabelDesktop: 'Dải chậu chày (ITB)',
     buttonLabelMobile: 'Dải chậu chày (ITB)',
@@ -466,7 +474,7 @@ export const ANATOMY_MUSCLES_MOCK: MockMuscleDetail[] = [
   {
     id: 'achilles',
     pinNumber: '3',
-    pinPositionClass: 'bottom-[13%] right-[25%]',
+    pinPositionClass: 'bottom-[15%] right-[35%]',
     pinTone: 'secondary',
     buttonLabelDesktop: 'Gân Achilles',
     buttonLabelMobile: 'Gân Achilles & Bắp chân',

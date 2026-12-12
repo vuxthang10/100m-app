@@ -257,7 +257,7 @@ export function DashboardFeature({
                   Kế hoạch
                 </span>
               </div>
-              <span className="font-mono text-mono-sm text-secondary tabular-nums md:hidden">
+              <span className="font-mono text-mono-sm text-secondary tabular-nums whitespace-nowrap md:hidden">
                 Còn thiếu: {data.deltaKmLabel}
               </span>
             </div>
@@ -357,7 +357,7 @@ export function DashboardFeature({
                   Kế hoạch D+
                 </span>
               </div>
-              <span className="font-mono text-mono-sm text-secondary tabular-nums md:hidden">
+              <span className="font-mono text-mono-sm text-secondary tabular-nums whitespace-nowrap md:hidden">
                 Còn thiếu: {data.deltaElevLabel}
               </span>
             </div>

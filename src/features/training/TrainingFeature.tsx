@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { Link2 } from 'lucide-react';
 import { Badge, Button, Card, Modal, Tag } from '@/components/ui';
 import {
+  ANATOMY_IMAGE_URL,
   ANATOMY_MUSCLES_MOCK,
   EXTERNAL_WORKOUT_PRESET,
   INJURIES_MOCK,
@@ -35,112 +36,13 @@ function LowerLimbAnatomyDiagram({
   const isSelected = (id: MockMuscleDetail['id']) => selectedMuscle === id;
 
   return (
-    <div className="relative bg-surface-container-lowest border border-outline-variant rounded p-gutter-xs flex items-center justify-center">
-      <svg
-        viewBox="0 0 180 260"
-        className="w-full h-52 lg:h-56 mx-auto select-none"
-        role="img"
-        aria-label="Giải phẫu cơ đùi và cẳng chân"
-      >
-        {/* Pelvis / Hip contour */}
-        <path
-          d="M 42 18 Q 90 8 138 18 L 130 56 Q 90 66 50 56 Z"
-          fill="#EEF6EE"
-          stroke="#C1C8C2"
-          strokeWidth="1.5"
-        />
-        {/* Left Leg Base */}
-        <path
-          d="M 52 56 L 84 56 L 80 144 L 74 224 L 54 224 L 50 144 Z"
-          fill="#EEF6EE"
-          stroke="#C1C8C2"
-          strokeWidth="1.5"
-        />
-        {/* Right Leg Base */}
-        <path
-          d="M 96 56 L 128 56 L 130 144 L 126 224 L 106 224 L 100 144 Z"
-          fill="#EEF6EE"
-          stroke="#C1C8C2"
-          strokeWidth="1.5"
-        />
-        {/* Feet */}
-        <ellipse cx="62" cy="236" rx="14" ry="8" fill="#E2EAE2" stroke="#C1C8C2" strokeWidth="1.2" />
-        <ellipse cx="118" cy="236" rx="14" ry="8" fill="#E2EAE2" stroke="#C1C8C2" strokeWidth="1.2" />
-
-        {/* 1. Quads (Left & Right front thigh) */}
-        <rect
-          x="54"
-          y="64"
-          width="26"
-          height="62"
-          rx="11"
-          fill={isSelected('quads') ? '#012D1D' : '#1B4332'}
-          fillOpacity={isSelected('quads') ? '0.92' : '0.45'}
-          className="cursor-pointer transition-opacity"
-          onClick={() => onSelectMuscle('quads')}
-        />
-        <rect
-          x="100"
-          y="64"
-          width="24"
-          height="62"
-          rx="11"
-          fill={isSelected('quads') ? '#012D1D' : '#1B4332'}
-          fillOpacity={isSelected('quads') ? '0.82' : '0.32'}
-          className="cursor-pointer transition-opacity"
-          onClick={() => onSelectMuscle('quads')}
-        />
-
-        {/* 2. ITB (Outer lateral thigh band) */}
-        <path
-          d="M 124 62 Q 134 102 128 144"
-          fill="none"
-          stroke={isSelected('itb') ? '#012D1D' : '#1B4332'}
-          strokeWidth={isSelected('itb') ? '7' : '4.5'}
-          strokeLinecap="round"
-          className="cursor-pointer transition-all"
-          onClick={() => onSelectMuscle('itb')}
-        />
-
-        {/* Knee outlines */}
-        <circle cx="67" cy="142" r="10" fill="#DDE5DD" stroke="#717973" strokeWidth="1.2" />
-        <circle cx="113" cy="142" r="10" fill="#DDE5DD" stroke="#717973" strokeWidth="1.2" />
-
-        {/* Calves */}
-        <ellipse
-          cx="65"
-          cy="178"
-          rx="10"
-          ry="24"
-          fill={isSelected('achilles') ? '#A73918' : '#717973'}
-          fillOpacity={isSelected('achilles') ? '0.45' : '0.25'}
-          className="cursor-pointer"
-          onClick={() => onSelectMuscle('achilles')}
-        />
-        <ellipse
-          cx="115"
-          cy="178"
-          rx="10"
-          ry="24"
-          fill={isSelected('achilles') ? '#A73918' : '#717973'}
-          fillOpacity={isSelected('achilles') ? '0.45' : '0.25'}
-          className="cursor-pointer"
-          onClick={() => onSelectMuscle('achilles')}
-        />
-
-        {/* 3. Achilles Tendon Hotspot */}
-        <rect
-          x="110"
-          y="202"
-          width="11"
-          height="24"
-          rx="5"
-          fill="#A73918"
-          fillOpacity={isSelected('achilles') ? '1' : '0.75'}
-          className="cursor-pointer"
-          onClick={() => onSelectMuscle('achilles')}
-        />
-      </svg>
+    <div className="relative bg-surface-container-lowest border border-outline-variant rounded-[12px] p-gutter-xs flex items-center justify-center">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={ANATOMY_IMAGE_URL}
+        alt="Giải phẫu cơ đùi và cẳng chân"
+        className="w-full h-52 lg:h-56 object-contain mx-auto select-none"
+      />
 
       {/* Numbered Interactive Pins (matching training_desktop & training_mobile) */}
       {ANATOMY_MUSCLES_MOCK.map((m) => (
@@ -149,11 +51,11 @@ function LowerLimbAnatomyDiagram({
           type="button"
           aria-label={`Chọn ${m.buttonLabelDesktop}`}
           onClick={() => onSelectMuscle(m.id)}
-          className={`absolute ${m.pinPositionClass} w-5 h-5 rounded-full border-2 border-surface-container-lowest flex items-center justify-center text-label-sm font-mono cursor-pointer transition-transform duration-100 ${
+          className={`absolute ${m.pinPositionClass} w-5 h-5 rounded-full border-2 border-surface-container-lowest flex items-center justify-center text-label-sm font-mono shadow-sm cursor-pointer transition-transform duration-100 ${
             m.pinTone === 'secondary'
               ? 'bg-secondary text-on-secondary'
               : 'bg-primary text-on-primary'
-          } ${isSelected(m.id) ? 'scale-115 ring-2 ring-primary/30' : ''}`}
+          } ${isSelected(m.id) ? 'scale-125 ring-2 ring-primary/30' : ''}`}
         >
           {m.pinNumber}
         </button>

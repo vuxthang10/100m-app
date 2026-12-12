@@ -16,71 +16,13 @@ interface RacesFeatureProps {
 
 function AlpineRaceBanner({ race }: { race: MockRaceItem }) {
   return (
-    <div className="relative w-full h-36 lg:h-48 overflow-hidden bg-primary">
-      <svg
-        viewBox="0 0 800 220"
-        preserveAspectRatio="xMidYMid slice"
-        className="w-full h-full block"
-        aria-label={`Địa hình cung đường ${race.name}`}
-      >
-        <defs>
-          <linearGradient id={`sky-${race.id}`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor={race.coverAccent.skyStart} />
-            <stop offset="100%" stopColor={race.coverAccent.skyEnd} />
-          </linearGradient>
-        </defs>
-        <rect width="800" height="220" fill={`url(#sky-${race.id})`} />
-        {/* Precision Topo Contour Lines */}
-        <path
-          d="M 0 58 Q 160 28 320 55 T 640 42 T 800 62"
-          fill="none"
-          stroke="#C1ECD4"
-          strokeOpacity="0.16"
-          strokeWidth="1.2"
-        />
-        <path
-          d="M 0 88 Q 200 50 400 84 T 800 76"
-          fill="none"
-          stroke="#C1ECD4"
-          strokeOpacity="0.12"
-          strokeWidth="1"
-        />
-        {/* Far Ridge */}
-        <path
-          d="M 0 170 L 110 96 L 210 128 L 340 58 L 465 118 L 590 46 L 710 112 L 800 80 L 800 220 L 0 220 Z"
-          fill={race.coverAccent.ridgeFar}
-        />
-        {/* Mid Ridge */}
-        <path
-          d="M 0 185 L 145 118 L 280 154 L 410 92 L 540 144 L 675 88 L 800 138 L 800 220 L 0 220 Z"
-          fill={race.coverAccent.ridgeMid}
-        />
-        {/* Near Ridge */}
-        <path
-          d="M 0 205 L 180 152 L 350 182 L 515 138 L 690 176 L 800 155 L 800 220 L 0 220 Z"
-          fill={race.coverAccent.ridgeNear}
-        />
-        {/* Trail Highlight Route */}
-        <path
-          d="M 60 198 Q 210 155 340 122 T 590 74 T 745 142"
-          fill="none"
-          stroke="#FFDBD1"
-          strokeWidth="2.5"
-          strokeDasharray="6 4"
-        />
-        <circle cx="590" cy="74" r="5" fill="#A73918" stroke="#FFFFFF" strokeWidth="2" />
-      </svg>
-
-      <div className="absolute top-gutter-sm left-gutter-sm lg:top-gutter-md lg:left-gutter-md">
-        <span className="px-gutter-sm py-gutter-xs rounded-full bg-primary/85 text-on-primary-container font-mono text-label-sm border border-on-primary-container/25">
-          {race.coverAccent.badge}
-        </span>
-      </div>
-      <div className="absolute bottom-gutter-sm right-gutter-sm lg:bottom-gutter-md lg:right-gutter-md">
-        <span className="px-gutter-sm py-gutter-xs rounded-full bg-secondary-container text-on-secondary-container font-mono text-mono-sm font-bold tabular-nums">
-          +{race.elevationGainM.toLocaleString()}m D+
-        </span>
-      </div>
+    <div className="relative w-full h-36 lg:h-48 overflow-hidden bg-surface-container-low">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={race.imageUrl}
+        alt={`Hình ảnh cung đường ${race.name}`}
+        className="w-full h-36 lg:h-48 object-cover block"
+      />
     </div>
   );
 }
