@@ -1,8 +1,8 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Link2 } from 'lucide-react';
-import { Badge, Button, Card, Modal, Tag } from '@/components/ui';
+import { Link2, Plus } from 'lucide-react';
+import { Badge, Button, Modal, Tag } from '@/components/ui';
 import {
   ANATOMY_IMAGE_URL,
   ANATOMY_MUSCLES_MOCK,
@@ -11,68 +11,100 @@ import {
   MockInjuryNote,
   MockMuscleDetail,
   MockTrainingWorkout,
-  TRAINING_RULES_DESKTOP,
-  TRAINING_RULES_MOBILE,
+  TRAINING_RULES,
   TRAINING_WEEK_META,
-  TRAINING_WORKOUTS_MOCK,
   ViewMode,
 } from '@/data/mockData';
-import { TrainingEmpty, TrainingSkeleton } from './TrainingStates';
+import { TrainingEmpty, TrainingError, TrainingSkeleton } from './TrainingStates';
 
 interface TrainingFeatureProps {
+  workouts: MockTrainingWorkout[];
   viewMode: ViewMode;
-  initialOpenLogModal?: boolean;
-  onConsumeOpenLogModal?: () => void;
+  effectiveTheme: 'light' | 'dark';
+  initialOpenLogWorkoutId?: string | null;
+  onConsumeOpenLogWorkout?: () => void;
+  onApproveWorkout: (id: string) => void;
+  onSwapWorkout: (id: string) => void;
+  onDismissWorkout: (id: string) => void;
+  onLogWorkoutResult: (
+    id: string,
+    distanceKm: number,
+    elevationM: number,
+    rpe: number,
+    note: string
+  ) => void;
+  onAddExternalWorkout: (title: string, meta: string) => void;
   onRestoreDemo: () => void;
 }
 
-function LowerLimbAnatomyDiagram({
+type MuscleSubTab = 'strength' | 'recovery' | 'injury';
+
+function LowerLimbAnatomyPlate({
   selectedMuscle,
   onSelectMuscle,
+  effectiveTheme,
 }: {
   selectedMuscle: MockMuscleDetail['id'];
   onSelectMuscle: (id: MockMuscleDetail['id']) => void;
+  effectiveTheme: 'light' | 'dark';
 }) {
-  const isSelected = (id: MockMuscleDetail['id']) => selectedMuscle === id;
-
+  const isDark = effectiveTheme === 'dark';
   return (
-    <div className="relative bg-surface-container-lowest border border-outline-variant rounded-[12px] p-gutter-xs flex items-center justify-center">
+    <div
+      className={`relative rounded-[10px] p-2 flex items-center justify-center ${
+        isDark
+          ? 'bg-[#EDF5F0] border border-[var(--rule)]'
+          : 'bg-transparent'
+      }`}
+    >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={ANATOMY_IMAGE_URL}
-        alt="Giải phẫu cơ đùi và cẳng chân"
-        className="w-full h-52 lg:h-56 object-contain mx-auto select-none"
+        alt="Sơ đồ giải phẫu cơ đùi và cẳng chân cho chạy trail"
+        className={`w-full h-52 object-contain mx-auto select-none ${
+          isDark ? '' : 'mix-blend-multiply'
+        }`}
       />
 
-      {/* Numbered Interactive Pins (matching training_desktop & training_mobile) */}
-      {ANATOMY_MUSCLES_MOCK.map((m) => (
-        <button
-          key={m.id}
-          type="button"
-          aria-label={`Chọn ${m.buttonLabelDesktop}`}
-          onClick={() => onSelectMuscle(m.id)}
-          className={`absolute ${m.pinPositionClass} w-5 h-5 rounded-full border-2 border-surface-container-lowest flex items-center justify-center text-label-sm font-mono shadow-sm cursor-pointer transition-transform duration-100 ${
-            m.pinTone === 'secondary'
-              ? 'bg-secondary text-on-secondary'
-              : 'bg-primary text-on-primary'
-          } ${isSelected(m.id) ? 'scale-125 ring-2 ring-primary/30' : ''}`}
-        >
-          {m.pinNumber}
-        </button>
-      ))}
+      {ANATOMY_MUSCLES_MOCK.map((m) => {
+        const active = selectedMuscle === m.id;
+        return (
+          <button
+            key={m.id}
+            type="button"
+            aria-label={`Chọn ${m.buttonLabel}`}
+            aria-pressed={active}
+            onClick={() => onSelectMuscle(m.id)}
+            className={`absolute ${m.pinPositionClass} w-6 h-6 rounded-full border-2 border-white flex items-center justify-center text-xs font-mono font-bold shadow cursor-pointer transition-transform duration-100 ${
+              m.pinTone === 'secondary'
+                ? 'bg-[#A73918] text-white'
+                : 'bg-[#012D1D] text-white'
+            } ${active ? 'scale-125 ring-2 ring-[#012D1D]/40' : 'opacity-90 hover:opacity-100'}`}
+          >
+            {m.pinNumber}
+          </button>
+        );
+      })}
     </div>
   );
 }
 
 export function TrainingFeature({
+  workouts,
   viewMode,
-  initialOpenLogModal = false,
-  onConsumeOpenLogModal,
+  effectiveTheme,
+  initialOpenLogWorkoutId = null,
+  onConsumeOpenLogWorkout,
+  onApproveWorkout,
+  onSwapWorkout,
+  onDismissWorkout,
+  onLogWorkoutResult,
+  onAddExternalWorkout,
   onRestoreDemo,
 }: TrainingFeatureProps) {
   const [mobileSubTab, setMobileSubTab] = useState<'week' | 'anatomy'>('week');
-  const [workouts, setWorkouts] = useState<MockTrainingWorkout[]>(TRAINING_WORKOUTS_MOCK);
   const [selectedMuscleId, setSelectedMuscleId] = useState<MockMuscleDetail['id']>('quads');
+  const [muscleTab, setMuscleTab] = useState<MuscleSubTab>('strength');
   const [injuries, setInjuries] = useState<MockInjuryNote[]>(INJURIES_MOCK);
 
   // Modals
@@ -80,18 +112,21 @@ export function TrainingFeature({
   const [webText, setWebText] = useState(EXTERNAL_WORKOUT_PRESET.defaultText);
 
   const [logModalWorkoutId, setLogModalWorkoutId] = useState<string | null>(
-    initialOpenLogModal ? 'thu' : null
+    initialOpenLogWorkoutId
   );
   const [logKm, setLogKm] = useState('14.5');
   const [logElev, setLogElev] = useState('820');
+  const [logRpe, setLogRpe] = useState('7');
+  const [logNote, setLogNote] = useState('Dốc cuối giữ nhịp tốt, gân Achilles ổn.');
 
   const [injuryModalOpen, setInjuryModalOpen] = useState(false);
   const [newInjuryArea, setNewInjuryArea] = useState('');
   const [newInjuryPain, setNewInjuryPain] = useState('3');
+  const [newInjuryDuration, setNewInjuryDuration] = useState('2 ngày');
 
   const closeLogModal = () => {
     setLogModalWorkoutId(null);
-    onConsumeOpenLogModal?.();
+    onConsumeOpenLogWorkout?.();
   };
 
   if (viewMode === 'loading') return <TrainingSkeleton />;
@@ -103,86 +138,48 @@ export function TrainingFeature({
       />
     );
   }
+  if (viewMode === 'error') {
+    return <TrainingError onRetry={onRestoreDemo} />;
+  }
 
   const selectedMuscle =
     ANATOMY_MUSCLES_MOCK.find((m) => m.id === selectedMuscleId) ?? ANATOMY_MUSCLES_MOCK[0];
 
-  const handleApproveWorkout = (id: string) => {
-    setWorkouts((prev) =>
-      prev.map((w) =>
-        w.id === id ? { ...w, status: 'approved', statusLabel: 'Đã duyệt' } : w
-      )
-    );
-  };
+  const activeLogWorkout = workouts.find((w) => w.id === logModalWorkoutId);
 
-  const handleDismissWorkout = (id: string) => {
-    setWorkouts((prev) => prev.filter((w) => w.id !== id));
-  };
-
-  const handleSwapWorkout = (id: string) => {
-    setWorkouts((prev) =>
-      prev.map((w) =>
-        w.id === id
-          ? {
-              ...w,
-              titleDesktop: 'Trail Zone 2 Đồi Nhấp Nhô (Đã đổi)',
-              titleMobile: 'Trail Zone 2 Đồi Nhấp Nhô (Đã đổi)',
-              metaDesktop: '12.0 km · +480m D+ · Giảm tải gân Achilles',
-              metaMobile: '12.0 km · +480m D+ · Giảm tải Achilles',
-              status: 'approved',
-              statusLabel: 'Đã đổi & duyệt',
-            }
-          : w
-      )
-    );
-  };
-
-  const handleAddExternalWorkout = (e: React.FormEvent) => {
-    e.preventDefault();
-    const trimmed = webText.trim();
-    if (trimmed) {
-      setWorkouts((prev) => [
-        ...prev,
-        {
-          id: `web-${prev.length + 1}`,
-          dayHeaderDesktop: 'Thứ Bảy · Bổ trợ (Từ web)',
-          dayHeaderMobile: 'Thứ Bảy · Bổ trợ (Từ web)',
-          titleDesktop: trimmed.length > 46 ? `${trimmed.slice(0, 44)}...` : trimmed,
-          titleMobile: trimmed.length > 42 ? `${trimmed.slice(0, 40)}...` : trimmed,
-          metaDesktop: 'Mục tiêu: Đổ dốc bền · Bắp chân, Quads · Trung bình · Build',
-          metaMobile: 'Đổ dốc bền · Bắp chân, Quads · Build',
-          distanceKm: 0,
-          elevationM: 0,
-          status: 'ai_proposed',
-          statusLabel: 'AI đề xuất',
-        },
-      ]);
-    }
-    setAddWebOpen(false);
+  const handleOpenLog = (w: MockTrainingWorkout) => {
+    setLogKm(String(w.distanceKm || 14.5));
+    setLogElev(String(w.elevationM || 820));
+    setLogRpe(String(w.rpe ?? 7));
+    setLogNote(w.note ?? 'Dốc cuối giữ nhịp tốt, gân Achilles ổn.');
+    setLogModalWorkoutId(w.id);
   };
 
   const handleSaveLog = (e: React.FormEvent) => {
     e.preventDefault();
     if (logModalWorkoutId) {
-      const kmVal = parseFloat(logKm) || 14.5;
-      const elevVal = parseInt(logElev, 10) || 820;
-      setWorkouts((prev) =>
-        prev.map((w) =>
-          w.id === logModalWorkoutId
-            ? {
-                ...w,
-                distanceKm: kmVal,
-                elevationM: elevVal,
-                metaDesktop: `${kmVal} km · +${elevVal}m D+ · Đã log kết quả thực tế`,
-                metaMobile: `${kmVal} km · +${elevVal}m D+ · Đã log`,
-                status: 'completed_coros',
-                statusLabel: 'Đã xong · Đã log',
-              }
-            : w
-        )
+      onLogWorkoutResult(
+        logModalWorkoutId,
+        parseFloat(logKm) || 14.5,
+        parseInt(logElev, 10) || 820,
+        Math.min(10, Math.max(1, parseInt(logRpe, 10) || 7)),
+        logNote.trim()
       );
     }
     closeLogModal();
+  };
+
+  const handleSubmitExternal = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = webText.trim();
+    if (trimmed) {
+      const shortTitle = trimmed.length > 48 ? `${trimmed.slice(0, 46)}…` : trimmed;
+      onAddExternalWorkout(
+        shortTitle,
+        'Đổ dốc bền · Bắp chân, Quads · Trung bình · Build'
+      );
+    }
+    setAddWebOpen(false);
   };
 
   const handleAddInjury = (e: React.FormEvent) => {
@@ -195,85 +192,94 @@ export function TrainingFeature({
       {
         id: `inj-${prev.length + 1}`,
         areaTitle: newInjuryArea.trim(),
-        painDesktop: `${newInjuryArea.trim()} · Đau ${newInjuryPain}/10`,
-        painMobile: `${newInjuryArea.trim()} · Đau ${newInjuryPain}/10`,
-        warningDesktop:
-          'Dấu hiệu cần đi khám: Đau >5/10, sưng nóng buổi sáng. Hệ thống gợi ý giảm tải, không tự chẩn đoán y khoa.',
-        warningMobile:
-          'Cảnh báo: Nếu đau tăng >5/10 hoặc sưng nóng, dừng chạy dốc và đi khám bác sĩ thể thao. App không tự chẩn đoán y khoa.',
+        painLevel: Math.min(10, Math.max(1, parseInt(newInjuryPain, 10) || 3)),
+        durationLabel: newInjuryDuration.trim() || 'Hôm nay',
+        warning:
+          'Dấu hiệu cần đi khám (Red flags): đau >5/10, sưng nóng buổi sáng hoặc đau khi đi bộ bình thường. Hệ thống gợi ý giảm tải — Blazzie không tự chẩn đoán y khoa.',
       },
       ...prev,
     ]);
     setNewInjuryArea('');
     setNewInjuryPain('3');
+    setNewInjuryDuration('2 ngày');
     setInjuryModalOpen(false);
   };
 
-  const renderStatusBadge = (workout: MockTrainingWorkout) => {
+  const renderStatusIndicator = (workout: MockTrainingWorkout) => {
     switch (workout.status) {
       case 'completed_coros':
-        return <Badge variant="success">{workout.statusLabel}</Badge>;
+        return (
+          <span className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-[var(--ok-ink)] whitespace-nowrap">
+            <span className="w-1.5 h-1.5 rounded-full bg-[var(--ok-dot)]" aria-hidden="true" />
+            <span>{workout.statusLabel}</span>
+          </span>
+        );
+      case 'approved':
+        return (
+          <span className="font-mono text-xs font-semibold text-[var(--ink-2)] whitespace-nowrap">
+            {workout.statusLabel}
+          </span>
+        );
       case 'ai_proposed':
         return <Badge variant="secondary">{workout.statusLabel}</Badge>;
-      case 'approved':
-        return <Badge variant="primary-container">{workout.statusLabel}</Badge>;
       case 'suggested_reduce':
         return <Badge variant="warning">{workout.statusLabel}</Badge>;
     }
   };
 
   return (
-    <div className="flex flex-col gap-gutter-md lg:gap-gutter-lg">
-      {/* ================= DESKTOP HEADER (training_desktop/code.html) ================= */}
-      <header className="hidden lg:flex items-center justify-between gap-gutter-md">
+    <div className="max-w-[1280px] mx-auto px-4 md:px-6 pt-5 md:pt-6 flex flex-col gap-5">
+      {/* ================= HAIRLINE PAGE HEADER ================= */}
+      <header className="pb-4 border-b border-[var(--rule)] flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <h1 className="font-headline text-display-lg text-on-surface">
+          <div className="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--ink-2)]">
+            Hôm nay tập gì? · Duyệt tay trước khi áp lịch
+          </div>
+          <h1 className="mt-1 text-[24px] sm:text-[30px] leading-[1.1] font-extrabold tracking-[-0.025em] text-[var(--ink)]">
             Training · Tuần {TRAINING_WEEK_META.weekNumber} ({TRAINING_WEEK_META.phase})
           </h1>
-          <p className="font-mono text-mono-md text-on-surface-variant tabular-nums">
-            Mục tiêu tuần: {TRAINING_WEEK_META.targetKm} km · +
-            {TRAINING_WEEK_META.targetElevM.toLocaleString()} m D+ · Tuần giảm tải kế tiếp:
-            Tuần {TRAINING_WEEK_META.nextDeloadWeek}
+          <p className="mt-1.5 font-mono text-[13px] text-[var(--ink-2)] tabular-nums">
+            Mục tiêu: {TRAINING_WEEK_META.targetKm} km · +
+            {TRAINING_WEEK_META.targetElevM.toLocaleString()} m D+ · Giảm tải kế tiếp: T
+            {TRAINING_WEEK_META.nextDeloadWeek}
           </p>
         </div>
+
         <Button
-          id="btn-open-web-workout-desktop"
+          id="btn-open-web-workout"
           variant="primary"
-          size="lg"
+          size="md"
           onClick={() => setAddWebOpen(true)}
+          className="self-start sm:self-end shrink-0"
         >
           <Link2 className="w-4 h-4" aria-hidden="true" />
-          <span>Dán bài từ mạng (AI gắn tag)</span>
+          <span>Dán bài từ mạng</span>
         </Button>
       </header>
 
-      {/* ================= DESKTOP SCHEDULING RULES STRIP ================= */}
-      <div className="hidden lg:flex bg-surface-container-low border border-outline-variant rounded-md p-gutter-sm flex-wrap items-center gap-gutter-sm">
-        <span className="font-label text-label-sm text-on-surface-variant uppercase">
-          Luật xếp lịch đang bật:
+      {/* ================= QUIET INLINE AI RULE LEDGER (ZERO PILL CLUTTER) ================= */}
+      <div className="pb-3.5 border-b border-[var(--rule)] text-xs text-[var(--ink-2)] leading-relaxed">
+        <span className="font-bold uppercase tracking-[0.06em] text-[var(--ink)] mr-2">
+          5 luật AI:
         </span>
-        {TRAINING_RULES_DESKTOP.map((rule) => (
-          <Tag key={rule} tone="surface">
-            {rule}
-          </Tag>
-        ))}
+        <span>{TRAINING_RULES.join('  /  ')}</span>
       </div>
 
-      {/* ================= MOBILE SUB-TAB SWITCHER (training_mobile/code.html) ================= */}
+      {/* ================= MOBILE SUB-TAB SWITCHER ================= */}
       <div
         role="tablist"
-        aria-label="Chế độ Training"
-        className="grid lg:hidden grid-cols-2 bg-surface-container p-gutter-xs rounded border border-outline-variant gap-gutter-xs"
+        aria-label="Chế độ xem Training"
+        className="grid lg:hidden grid-cols-2 bg-[var(--surface-tint)] p-1 rounded-[8px] border border-[var(--rule)] gap-1"
       >
         <button
           role="tab"
           type="button"
           aria-selected={mobileSubTab === 'week'}
           onClick={() => setMobileSubTab('week')}
-          className={`px-gutter-sm py-gutter-xs rounded-sm font-label text-label-md transition-colors duration-100 ${
+          className={`min-h-[36px] px-3 py-1.5 rounded-[6px] text-xs font-bold cursor-pointer border transition-colors ${
             mobileSubTab === 'week'
-              ? 'bg-surface-container-lowest text-on-surface'
-              : 'text-on-surface-variant'
+              ? 'bg-[var(--accent)] text-[var(--accent-ink)] border-transparent'
+              : 'border-transparent text-[var(--ink-2)]'
           }`}
         >
           Lịch tuần (T{TRAINING_WEEK_META.weekNumber})
@@ -283,218 +289,153 @@ export function TrainingFeature({
           type="button"
           aria-selected={mobileSubTab === 'anatomy'}
           onClick={() => setMobileSubTab('anatomy')}
-          className={`px-gutter-sm py-gutter-xs rounded-sm font-label text-label-md transition-colors duration-100 ${
+          className={`min-h-[36px] px-3 py-1.5 rounded-[6px] text-xs font-bold cursor-pointer border transition-colors ${
             mobileSubTab === 'anatomy'
-              ? 'bg-surface-container-lowest text-on-surface'
-              : 'text-on-surface-variant'
+              ? 'bg-[var(--accent)] text-[var(--accent-ink)] border-transparent'
+              : 'border-transparent text-[var(--ink-2)]'
           }`}
         >
           Anatomy &amp; Chấn thương
         </button>
       </div>
 
-      {/* ================= 12-COL SPLIT (DESKTOP: 7/5) / TABBED PANELS (MOBILE) ================= */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-md lg:gap-gutter-lg items-start">
-        {/* LEFT (7 cols desktop): Weekly Schedule */}
+      {/* ================= 2-COLUMN HAIRLINE WORKSPACE ================= */}
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] gap-8 items-start">
+        {/* LEFT: WEEKLY SCHEDULE WITH HUMAN-IN-THE-LOOP */}
         <section
           aria-label="Lịch tập tuần"
-          className={`lg:col-span-7 flex-col gap-gutter-md lg:gap-gutter-sm ${
-            mobileSubTab === 'week' ? 'flex' : 'hidden lg:flex'
-          }`}
+          className={`flex-col ${mobileSubTab === 'week' ? 'flex' : 'hidden lg:flex'}`}
         >
-          {/* Mobile Action Bar + Compact Rules Banner */}
-          <div className="flex lg:hidden items-center justify-between gap-gutter-sm">
-            <div className="flex flex-col">
-              <h1 className="font-headline text-headline-md text-on-surface">
-                Tuần {TRAINING_WEEK_META.weekNumber} · {TRAINING_WEEK_META.phase}
-              </h1>
-              <span className="font-mono text-mono-sm text-on-surface-variant tabular-nums">
-                {TRAINING_WEEK_META.targetKm} km · +
-                {TRAINING_WEEK_META.targetElevM.toLocaleString()} m D+ · Giảm tải T
-                {TRAINING_WEEK_META.nextDeloadWeek}
-              </span>
-            </div>
-            <Button
-              id="btn-open-web-workout-mobile"
-              variant="primary"
-              size="sm"
-              onClick={() => setAddWebOpen(true)}
-              className="shrink-0"
-            >
-              <Link2 className="w-4 h-4" aria-hidden="true" />
-              <span>Dán bài web</span>
-            </Button>
+          <div className="flex items-baseline justify-between pb-2.5 border-b border-[var(--rule)]">
+            <h2 className="text-[18px] font-bold tracking-[-0.015em] text-[var(--ink)]">
+              Lịch tuần này
+            </h2>
+            <span className="font-mono text-xs text-[var(--ink-2)] tabular-nums">
+              {workouts.length} buổi
+            </span>
           </div>
 
-          <div className="flex lg:hidden bg-surface-container-low border border-outline-variant rounded-md p-gutter-sm flex-wrap gap-gutter-xs">
-            {TRAINING_RULES_MOBILE.map((rule) => (
-              <Tag key={rule} tone="surface">
-                {rule}
-              </Tag>
-            ))}
-          </div>
-
-          <h2 className="hidden lg:block font-headline text-headline-md text-on-surface">
-            Lịch tuần này
-          </h2>
-
-          {/* Workout Cards */}
-          <div className="flex flex-col gap-gutter-sm">
+          <div className="flex flex-col">
             {workouts.map((workout) => {
               const isProposed = workout.status === 'ai_proposed';
-              const isCompletedRow =
-                workout.status === 'completed_coros' && !workout.highlightToday;
-
-              if (isCompletedRow) {
-                return (
-                  <Card
-                    key={workout.id}
-                    variant="elevated"
-                    padding="md"
-                    className="flex flex-col lg:flex-row lg:items-center justify-between gap-gutter-xs lg:gap-gutter-md"
-                  >
-                    <div className="flex flex-col gap-gutter-xs">
-                      <div className="flex items-center justify-between lg:block">
-                        <span className="font-label text-label-sm text-on-surface-variant">
-                          {workout.dayHeaderDesktop}
-                        </span>
-                        <div className="lg:hidden">{renderStatusBadge(workout)}</div>
-                      </div>
-                      <h3 className="font-headline text-title-md text-on-surface">
-                        {workout.titleDesktop}
-                      </h3>
-                      <span className="font-mono text-mono-sm text-on-surface-variant tabular-nums">
-                        {workout.metaDesktop}
-                      </span>
-                    </div>
-                    <div className="hidden lg:block shrink-0">
-                      {renderStatusBadge(workout)}
-                    </div>
-                  </Card>
-                );
-              }
+              const isToday = Boolean(workout.highlightToday);
 
               return (
-                <Card
+                <article
                   key={workout.id}
-                  variant="elevated"
-                  padding="md"
-                  className={`flex flex-col gap-gutter-sm ${
-                    workout.highlightToday
-                      ? 'border border-primary lg:border-2 lg:border-primary'
+                  className={`relative py-3 px-3 border-b border-[var(--rule)] flex flex-col gap-2 ${
+                    isToday
+                      ? 'overflow-hidden bg-[var(--surface)] rounded-[8px] pl-4 my-1.5 border border-[var(--rule)] before:content-[""] before:absolute before:left-0 before:inset-y-0 before:w-[3px] before:bg-[var(--accent)]'
                       : ''
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-gutter-sm">
-                    <span
-                      className={`font-label text-label-sm ${
-                        workout.highlightToday
-                          ? 'text-primary font-semibold'
-                          : 'text-on-surface-variant'
-                      }`}
-                    >
-                      {workout.dayHeaderDesktop}
-                    </span>
-                    {renderStatusBadge(workout)}
-                  </div>
-
-                  <div>
-                    <h3
-                      className={`font-headline text-on-surface ${
-                        workout.highlightToday ? 'text-title-lg' : 'text-title-md'
-                      }`}
-                    >
-                      <span className="hidden lg:inline">{workout.titleDesktop}</span>
-                      <span className="lg:hidden">{workout.titleMobile}</span>
-                    </h3>
-                    <p
-                      className={`mt-gutter-xs ${
-                        workout.isNoteBody
-                          ? 'font-body text-body-md text-on-surface-variant'
-                          : 'font-mono text-mono-sm text-on-surface-variant tabular-nums'
-                      }`}
-                    >
-                      <span className="hidden lg:inline">{workout.metaDesktop}</span>
-                      <span className="lg:hidden">{workout.metaMobile}</span>
-                    </p>
-                  </div>
-
-                  {isProposed && (
-                    <footer className="flex flex-wrap items-center gap-gutter-sm pt-gutter-sm border-t border-outline-variant">
-                      <Button
-                        id={`btn-approve-${workout.id}`}
-                        variant="primary"
-                        size="sm"
-                        onClick={() => handleApproveWorkout(workout.id)}
-                        className="px-gutter-md"
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0 flex-1">
+                      <span
+                        className={`text-xs font-bold block ${
+                          isToday ? 'text-[var(--accent)]' : 'text-[var(--ink-2)]'
+                        }`}
                       >
-                        <span className="hidden lg:inline">Duyệt bài</span>
-                        <span className="lg:hidden">Duyệt</span>
-                      </Button>
+                        {workout.dayHeader}
+                      </span>
+                      <h3 className="mt-0.5 text-[15px] font-bold text-[var(--ink)] leading-snug">
+                        {workout.title}
+                      </h3>
+                      <p
+                        className={`mt-0.5 text-[13px] text-[var(--ink-2)] ${
+                          workout.isNoteBody ? 'font-sans' : 'font-mono tabular-nums'
+                        }`}
+                      >
+                        {workout.meta}
+                      </p>
+                    </div>
+                    <div className="flex flex-col items-end gap-1.5 shrink-0">
+                      {renderStatusIndicator(workout)}
+                      {!isProposed && !isToday && (
+                        <button
+                          id={`btn-log-${workout.id}`}
+                          type="button"
+                          onClick={() => handleOpenLog(workout)}
+                          className="min-h-[28px] inline-flex items-center text-xs font-semibold text-[var(--ink-2)] hover:text-[var(--accent)] underline underline-offset-4 cursor-pointer border border-transparent rounded px-1.5 py-1"
+                        >
+                          Log / sửa
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {(isProposed || isToday) && (
+                    <div className="flex flex-wrap items-center gap-2 pt-1">
+                      {isProposed && (
+                        <Button
+                          id={`btn-approve-${workout.id}`}
+                          variant="primary"
+                          size="sm"
+                          onClick={() => onApproveWorkout(workout.id)}
+                        >
+                          Duyệt bài
+                        </Button>
+                      )}
                       <Button
                         id={`btn-log-${workout.id}`}
-                        variant="tonal"
+                        variant={isProposed ? 'outline' : 'primary'}
                         size="sm"
-                        onClick={() => {
-                          setLogKm(String(workout.distanceKm || 14.5));
-                          setLogElev(String(workout.elevationM || 820));
-                          setLogModalWorkoutId(workout.id);
-                        }}
-                        className="px-gutter-md"
+                        onClick={() => handleOpenLog(workout)}
                       >
-                        <span className="hidden lg:inline">Xem &amp; Log kết quả</span>
-                        <span className="lg:hidden">Log</span>
+                        Log kết quả
                       </Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => handleSwapWorkout(workout.id)}
-                      >
-                        Đổi
-                      </Button>
-                      <Button
-                        variant="danger"
-                        size="sm"
-                        onClick={() => handleDismissWorkout(workout.id)}
-                        className="ml-auto"
-                      >
-                        Bỏ
-                      </Button>
-                    </footer>
+                      {isProposed && (
+                        <>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => onSwapWorkout(workout.id)}
+                          >
+                            Đổi
+                          </Button>
+                          <Button
+                            variant="danger"
+                            size="sm"
+                            onClick={() => onDismissWorkout(workout.id)}
+                            className="ml-auto"
+                          >
+                            Bỏ
+                          </Button>
+                        </>
+                      )}
+                    </div>
                   )}
-                </Card>
+                </article>
               );
             })}
           </div>
         </section>
 
-        {/* RIGHT (5 cols desktop): Shared Anatomy & Injuries */}
+        {/* RIGHT: SHARED INTERACTIVE ANATOMY + NON-DIAGNOSTIC INJURIES */}
         <section
-          aria-label="Anatomy và chấn thương"
-          className={`lg:col-span-5 flex-col gap-gutter-md ${
+          aria-label="Sơ đồ giải phẫu và chấn thương"
+          className={`flex-col gap-7 ${
             mobileSubTab === 'anatomy' ? 'flex' : 'hidden lg:flex'
           }`}
         >
-          {/* Anatomy Card */}
-          <Card variant="elevated" padding="md" className="flex flex-col gap-gutter-md">
-            <div className="flex items-center justify-between gap-gutter-sm">
-              <h2 className="font-headline text-title-lg text-on-surface">
-                <span className="hidden lg:inline">Anatomy dùng chung</span>
-                <span className="lg:hidden">Anatomy tương tác</span>
+          {/* Interactive Anatomy Block */}
+          <div className="flex flex-col gap-4">
+            <div className="flex items-baseline justify-between gap-2 pb-2.5 border-b border-[var(--rule)]">
+              <h2 className="text-[18px] font-bold tracking-[-0.015em] text-[var(--ink)]">
+                Anatomy chi dưới
               </h2>
-              <span className="font-label text-label-sm text-on-surface-variant">
-                <span className="hidden lg:inline">Chạm nhóm cơ</span>
-                <span className="lg:hidden">Chạm nhóm cơ để xem bài</span>
-              </span>
+              <span className="text-xs text-[var(--ink-2)]">Chạm số 1–3 để lọc bài</span>
             </div>
 
-            <div className="grid grid-cols-2 gap-gutter-sm lg:gap-gutter-sm items-center">
-              <LowerLimbAnatomyDiagram
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+              <LowerLimbAnatomyPlate
                 selectedMuscle={selectedMuscleId}
                 onSelectMuscle={setSelectedMuscleId}
+                effectiveTheme={effectiveTheme}
               />
 
-              <div className="flex flex-col gap-gutter-xs">
+              {/* Hairline-divided muscle selector list (replaces 3 stacked boxes) */}
+              <div className="border-y border-[var(--rule)] divide-y divide-[var(--rule)] flex flex-col">
                 {ANATOMY_MUSCLES_MOCK.map((muscle) => {
                   const active = muscle.id === selectedMuscleId;
                   return (
@@ -502,76 +443,130 @@ export function TrainingFeature({
                       key={muscle.id}
                       id={`muscle-btn-${muscle.id}`}
                       type="button"
+                      aria-pressed={active}
                       onClick={() => setSelectedMuscleId(muscle.id)}
-                      className={`text-left px-gutter-sm py-gutter-xs rounded border font-label text-label-md lg:text-label-sm transition-colors duration-100 cursor-pointer ${
+                      className={`min-h-[42px] text-left px-3 py-2.5 text-[13px] font-bold transition-colors cursor-pointer flex items-center gap-2 border-l-[3px] border-y-0 border-r-0 ${
                         active
-                          ? 'border-primary bg-primary-container text-on-primary-container'
-                          : 'border-outline-variant bg-surface-container-low text-on-surface hover:border-primary'
+                          ? 'bg-[var(--surface)] text-[var(--accent)] border-l-[var(--accent)]'
+                          : 'bg-transparent text-[var(--ink)] border-l-transparent hover:bg-[var(--surface-tint)]/60'
                       }`}
                     >
-                      <span className="hidden lg:inline">{muscle.buttonLabelDesktop}</span>
-                      <span className="lg:hidden">{muscle.buttonLabelMobile}</span>
+                      <span className="font-mono">{muscle.pinNumber}.</span>
+                      <span>{muscle.buttonLabel}</span>
                     </button>
                   );
                 })}
               </div>
             </div>
 
-            <div className="border-t border-outline-variant pt-gutter-sm flex flex-col gap-gutter-xs">
-              <h3 className="font-headline text-title-md text-on-surface">
-                <span className="hidden lg:inline">{selectedMuscle.titleDesktop}</span>
-                <span className="lg:hidden">{selectedMuscle.titleMobile}</span>
-              </h3>
-              <span className="lg:hidden font-label text-label-sm text-primary uppercase">
-                Bài bổ trợ &amp; Giãn cơ
-              </span>
-              <p className="font-body text-body-md text-on-surface-variant lg:text-on-surface-variant">
-                <span className="hidden lg:inline">{selectedMuscle.bodyDesktop}</span>
-                <span className="lg:hidden text-on-surface">{selectedMuscle.bodyMobile}</span>
-              </p>
-            </div>
-          </Card>
+            {/* 3 Sub-tabs per Muscle: Strength / Recovery / Injuries */}
+            <div className="pt-2 border-t border-[var(--rule)] flex flex-col gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-[16px] font-bold text-[var(--ink)]">
+                  {selectedMuscle.title}
+                </h3>
+                <div
+                  role="tablist"
+                  aria-label="Phân mục nhóm cơ"
+                  className="inline-flex gap-1 bg-[var(--surface-tint)] p-1 rounded-[8px] border border-[var(--rule)]"
+                >
+                  {(
+                    [
+                      { id: 'strength', label: 'Bổ trợ' },
+                      { id: 'recovery', label: 'Phục hồi' },
+                      { id: 'injury', label: 'Chấn thương' },
+                    ] as const
+                  ).map((t) => {
+                    const active = muscleTab === t.id;
+                    return (
+                      <button
+                        key={t.id}
+                        role="tab"
+                        type="button"
+                        aria-selected={active}
+                        onClick={() => setMuscleTab(t.id)}
+                        className={`min-h-[28px] px-2.5 py-1 rounded-[6px] text-xs font-bold cursor-pointer border transition-colors ${
+                          active
+                            ? 'bg-[var(--surface)] text-[var(--ink)] border-[var(--rule)]'
+                            : 'border-transparent text-[var(--ink-2)] hover:text-[var(--ink)]'
+                        }`}
+                      >
+                        {t.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
 
-          {/* Injuries Card (Strictly Non-Diagnostic) */}
-          <Card variant="elevated" padding="md" className="flex flex-col gap-gutter-sm">
-            <div className="flex items-center justify-between gap-gutter-sm">
-              <h2 className="font-headline text-title-lg text-on-surface">
-                <span className="hidden lg:inline">Theo dõi chấn thương</span>
-                <span className="lg:hidden">Ghi nhận chấn thương</span>
+              {muscleTab === 'strength' && (
+                <ul className="m-0 pl-4 flex flex-col gap-1.5 text-[14px] text-[var(--ink)] leading-relaxed">
+                  {selectedMuscle.strengthList.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              )}
+
+              {muscleTab === 'recovery' && (
+                <ul className="m-0 pl-4 flex flex-col gap-1.5 text-[14px] text-[var(--ink)] leading-relaxed">
+                  {selectedMuscle.recoveryList.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              )}
+
+              {muscleTab === 'injury' && (
+                <div className="px-3.5 py-3 border-l-[3px] border-l-[var(--warn-border)] bg-[var(--warn-bg)] text-[var(--warn-ink)] rounded-r-[8px] text-[14px] flex flex-col gap-2">
+                  <p className="m-0">{selectedMuscle.injuryWatchNote}</p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setNewInjuryArea(selectedMuscle.title);
+                      setInjuryModalOpen(true);
+                    }}
+                    className="self-start text-xs font-bold text-[var(--blaze)] hover:underline cursor-pointer border border-transparent rounded px-1 py-0.5"
+                  >
+                    + Ghi nhận cơn đau vùng này
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Non-Diagnostic Injury Log */}
+          <div className="flex flex-col gap-3">
+            <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-[var(--rule)]">
+              <h2 className="text-[18px] font-bold tracking-[-0.015em] text-[var(--ink)]">
+                Theo dõi chấn thương
               </h2>
-              <Badge variant="warning">
-                <span className="hidden lg:inline">{injuries.length} cảnh báo</span>
-                <span className="lg:hidden">Theo dõi {injuries.length} điểm</span>
-              </Badge>
+              <Badge variant="warning">{injuries.length} vùng theo dõi</Badge>
             </div>
 
             {injuries.map((inj) => (
               <div
                 key={inj.id}
-                className="bg-warning-container/60 border border-warning/30 rounded p-gutter-sm flex flex-col gap-gutter-xs"
+                role="alert"
+                className="px-3.5 py-3 border-l-[3px] border-l-[var(--warn-border)] bg-[var(--warn-bg)] text-[var(--warn-ink)] rounded-r-[8px] flex flex-col gap-1"
               >
-                <span className="font-label text-label-md text-on-warning-container">
-                  <span className="hidden lg:inline">{inj.painDesktop}</span>
-                  <span className="lg:hidden">{inj.painMobile}</span>
-                </span>
-                <p className="font-body text-label-sm text-on-warning-container">
-                  <span className="hidden lg:inline">{inj.warningDesktop}</span>
-                  <span className="lg:hidden">{inj.warningMobile}</span>
-                </p>
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
+                  <span>
+                    {inj.areaTitle} · Đau {inj.painLevel}/10
+                  </span>
+                  <span className="font-mono">{inj.durationLabel}</span>
+                </div>
+                <p className="m-0 text-[13px] leading-relaxed opacity-95">{inj.warning}</p>
               </div>
             ))}
 
             <Button
-              variant="tonal"
-              size="sm"
+              variant="outline"
+              size="md"
               fullWidth
               onClick={() => setInjuryModalOpen(true)}
-              className="py-gutter-xs lg:py-gutter-xs"
             >
-              <span className="hidden lg:inline">+ Ghi nhận chấn thương mới</span>
-              <span className="lg:hidden">+ Ghi nhận cơn đau mới</span>
+              <Plus className="w-4 h-4" aria-hidden="true" />
+              <span>Ghi nhận triệu chứng mới</span>
             </Button>
-          </Card>
+          </div>
         </section>
       </div>
 
@@ -579,21 +574,26 @@ export function TrainingFeature({
       <Modal
         open={addWebOpen}
         onClose={() => setAddWebOpen(false)}
-        title="Thêm bài tập từ mạng"
+        title="Thêm bài tập từ mạng (AI gắn 4 tag)"
       >
-        <form onSubmit={handleAddExternalWorkout} className="flex flex-col gap-gutter-md">
-          <textarea
-            rows={3}
-            value={webText}
-            onChange={(e) => setWebText(e.target.value)}
-            className="w-full rounded border border-outline-variant bg-surface-container-low text-body-md text-on-surface p-gutter-sm focus:outline-none focus:border-primary"
-            placeholder="Dán mô tả bài tập..."
-          />
-          <div className="bg-surface-container-low border border-outline-variant rounded p-gutter-sm flex flex-col gap-gutter-xs">
-            <span className="font-label text-label-sm text-primary">
-              AI tự động phân loại trước khi xếp lịch:
+        <form onSubmit={handleSubmitExternal} className="flex flex-col gap-4">
+          <label className="flex flex-col gap-1.5">
+            <span className="text-xs font-semibold text-[var(--ink-2)]">
+              Dán link hoặc nội dung bài tập
             </span>
-            <div className="flex flex-wrap gap-gutter-xs">
+            <textarea
+              rows={3}
+              value={webText}
+              onChange={(e) => setWebText(e.target.value)}
+              className="w-full rounded-[8px] border border-[var(--rule)] bg-[var(--ground)] text-sm text-[var(--ink)] p-3"
+              placeholder="Dán mô tả bài tập..."
+            />
+          </label>
+          <div className="border-t border-[var(--rule)] pt-3 flex flex-col gap-2">
+            <span className="text-xs font-bold text-[var(--ink)]">
+              AI tự động gắn 4 tag trước khi cho phép xếp lịch:
+            </span>
+            <div className="flex flex-wrap gap-2">
               {EXTERNAL_WORKOUT_PRESET.tags.map((t) => (
                 <Tag key={t.label} tone={t.tone}>
                   {t.label}
@@ -601,96 +601,118 @@ export function TrainingFeature({
               ))}
             </div>
           </div>
-          <div className="flex justify-end gap-gutter-sm">
+          <div className="flex justify-end gap-2 pt-2">
             <Button variant="outline" onClick={() => setAddWebOpen(false)}>
               Huỷ
             </Button>
             <Button type="submit" variant="primary">
-              Xếp vào lịch tuần
+              Đưa vào lịch (Chờ duyệt)
             </Button>
           </div>
         </form>
       </Modal>
 
-      {/* ================= MODAL: LOG WORKOUT ================= */}
+      {/* ================= MODAL: LOG WORKOUT RESULT ================= */}
       <Modal
         open={logModalWorkoutId !== null}
         onClose={closeLogModal}
-        title="Log kết quả: Chạy dốc lặp 8x400m"
+        title={`Log kết quả: ${activeLogWorkout?.title ?? 'Buổi tập'}`}
         size="md"
       >
-        <form onSubmit={handleSaveLog} className="flex flex-col gap-gutter-md">
-          <div className="grid grid-cols-2 gap-gutter-sm">
-            <label className="flex flex-col gap-gutter-xs">
-              <span className="font-label text-label-sm text-on-surface-variant">
-                Quãng đường (km)
-              </span>
+        <form onSubmit={handleSaveLog} className="flex flex-col gap-4">
+          <div className="grid grid-cols-3 gap-3">
+            <label className="flex flex-col gap-1">
+              <span className="text-xs font-semibold text-[var(--ink-2)]">Quãng đường (km)</span>
               <input
                 type="text"
                 value={logKm}
                 onChange={(e) => setLogKm(e.target.value)}
-                className="rounded border border-outline-variant bg-surface-container-low font-mono text-mono-md text-on-surface px-gutter-sm py-gutter-xs focus:outline-none focus:border-primary"
+                className="w-full rounded-[8px] border border-[var(--rule)] bg-[var(--ground)] font-mono text-sm text-[var(--ink)] px-3 py-2"
               />
             </label>
-            <label className="flex flex-col gap-gutter-xs">
-              <span className="font-label text-label-sm text-on-surface-variant">
-                Độ cao D+ (m)
-              </span>
+            <label className="flex flex-col gap-1">
+              <span className="text-xs font-semibold text-[var(--ink-2)]">Độ cao (m D+)</span>
               <input
                 type="text"
                 value={logElev}
                 onChange={(e) => setLogElev(e.target.value)}
-                className="rounded border border-outline-variant bg-surface-container-low font-mono text-mono-md text-on-surface px-gutter-sm py-gutter-xs focus:outline-none focus:border-primary"
+                className="w-full rounded-[8px] border border-[var(--rule)] bg-[var(--ground)] font-mono text-sm text-[var(--ink)] px-3 py-2"
+              />
+            </label>
+            <label className="flex flex-col gap-1">
+              <span className="text-xs font-semibold text-[var(--ink-2)]">RPE (1–10)</span>
+              <input
+                type="number"
+                min={1}
+                max={10}
+                value={logRpe}
+                onChange={(e) => setLogRpe(e.target.value)}
+                className="w-full rounded-[8px] border border-[var(--rule)] bg-[var(--ground)] font-mono text-sm text-[var(--ink)] px-3 py-2"
               />
             </label>
           </div>
+          <label className="flex flex-col gap-1">
+            <span className="text-xs font-semibold text-[var(--ink-2)]">Ghi chú cảm nhận</span>
+            <textarea
+              rows={2}
+              value={logNote}
+              onChange={(e) => setLogNote(e.target.value)}
+              className="w-full rounded-[8px] border border-[var(--rule)] bg-[var(--ground)] text-sm text-[var(--ink)] p-3"
+            />
+          </label>
           <Button type="submit" variant="primary" size="lg" fullWidth>
-            Lưu kết quả
+            Lưu kết quả thực tế
           </Button>
         </form>
       </Modal>
 
-      {/* ================= MODAL: RECORD INJURY SYMPTOM ================= */}
+      {/* ================= MODAL: RECORD INJURY SYMPTOM (NON-DIAGNOSTIC) ================= */}
       <Modal
         open={injuryModalOpen}
         onClose={() => setInjuryModalOpen(false)}
         title="Ghi nhận triệu chứng đau"
         size="md"
       >
-        <form onSubmit={handleAddInjury} className="flex flex-col gap-gutter-md">
-          <div className="bg-warning-container/60 border border-warning/30 rounded p-gutter-sm font-body text-label-sm text-on-warning-container">
-            Chỉ ghi nhận vị trí và mức đau để điều chỉnh tải tập. Nếu đau &gt;5/10, sưng nóng
-            hoặc không chịu được lực, hãy đi khám bác sĩ thể thao. Blazzie không tự chẩn đoán
-            y khoa.
+        <form onSubmit={handleAddInjury} className="flex flex-col gap-4">
+          <div className="px-3.5 py-3 border-l-[3px] border-l-[var(--warn-border)] bg-[var(--warn-bg)] text-[var(--warn-ink)] rounded-r-[8px] text-xs leading-relaxed">
+            Chỉ ghi nhận vị trí, mức đau và thời gian để giảm tải giáo án. Nếu đau &gt;5/10, sưng nóng buổi sáng hoặc không chịu được lực, hãy dừng chạy dốc và đi khám bác sĩ thể thao. <strong>Blazzie tuyệt đối không chẩn đoán y khoa.</strong>
           </div>
-          <label className="flex flex-col gap-gutter-xs">
-            <span className="font-label text-label-sm text-on-surface-variant">
-              Vùng cơ / khớp đang đau
-            </span>
+          <label className="flex flex-col gap-1">
+            <span className="text-xs font-semibold text-[var(--ink-2)]">Vùng cơ / khớp đang đau</span>
             <input
               type="text"
               required
               value={newInjuryArea}
               onChange={(e) => setNewInjuryArea(e.target.value)}
               placeholder="VD: Gối ngoài phải, Gân Achilles trái..."
-              className="rounded border border-outline-variant bg-surface-container-low text-body-md text-on-surface px-gutter-sm py-gutter-xs focus:outline-none focus:border-primary"
+              className="w-full rounded-[8px] border border-[var(--rule)] bg-[var(--ground)] text-sm text-[var(--ink)] px-3 py-2"
             />
           </label>
-          <label className="flex flex-col gap-gutter-xs">
-            <span className="font-label text-label-sm text-on-surface-variant">
-              Mức độ đau (1–10)
-            </span>
-            <input
-              type="number"
-              min={1}
-              max={10}
-              value={newInjuryPain}
-              onChange={(e) => setNewInjuryPain(e.target.value)}
-              className="rounded border border-outline-variant bg-surface-container-low font-mono text-mono-md text-on-surface px-gutter-sm py-gutter-xs focus:outline-none focus:border-primary"
-            />
-          </label>
+          <div className="grid grid-cols-2 gap-3">
+            <label className="flex flex-col gap-1">
+              <span className="text-xs font-semibold text-[var(--ink-2)]">Mức độ đau (1–10)</span>
+              <input
+                type="number"
+                min={1}
+                max={10}
+                value={newInjuryPain}
+                onChange={(e) => setNewInjuryPain(e.target.value)}
+                className="w-full rounded-[8px] border border-[var(--rule)] bg-[var(--ground)] font-mono text-sm text-[var(--ink)] px-3 py-2"
+              />
+            </label>
+            <label className="flex flex-col gap-1">
+              <span className="text-xs font-semibold text-[var(--ink-2)]">Thời gian xuất hiện</span>
+              <input
+                type="text"
+                value={newInjuryDuration}
+                onChange={(e) => setNewInjuryDuration(e.target.value)}
+                placeholder="VD: 3 ngày"
+                className="w-full rounded-[8px] border border-[var(--rule)] bg-[var(--ground)] text-sm text-[var(--ink)] px-3 py-2"
+              />
+            </label>
+          </div>
           <Button type="submit" variant="primary" size="lg" fullWidth>
-            Lưu ghi chú triệu chứng
+            Lưu triệu chứng &amp; gợi ý giảm tải
           </Button>
         </form>
       </Modal>

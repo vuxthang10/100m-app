@@ -1,5 +1,4 @@
 import React from 'react';
-import { Card } from './Card';
 import { Button } from './Button';
 
 interface EmptyStateProps {
@@ -22,34 +21,28 @@ export function EmptyState({
   onSecondary,
 }: EmptyStateProps) {
   return (
-    <Card
-      variant="elevated"
-      padding="lg"
-      className="flex flex-col items-center justify-center text-center py-gutter-xl gap-gutter-md"
-    >
-      <div className="w-14 h-14 rounded-md bg-surface-container-low border border-outline-variant text-primary flex items-center justify-center">
+    <div className="py-12 px-4 flex flex-col items-center justify-center text-center gap-4">
+      <div className="w-12 h-12 rounded-[10px] bg-[var(--surface-tint)] border border-[var(--rule)] text-[var(--accent)] flex items-center justify-center">
         {icon}
       </div>
-      <div className="max-w-md flex flex-col gap-gutter-xs">
-        <h3 className="font-headline text-title-lg text-on-surface">{title}</h3>
-        <p className="font-body text-body-md text-on-surface-variant">
-          {description}
-        </p>
+      <div className="max-w-md flex flex-col gap-1.5">
+        <h2 className="text-lg font-bold tracking-tight text-[var(--ink)]">{title}</h2>
+        <p className="text-sm text-[var(--ink-2)] leading-relaxed">{description}</p>
       </div>
       {(actionLabel || secondaryLabel) && (
-        <div className="flex flex-wrap items-center justify-center gap-gutter-sm pt-gutter-xs">
+        <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
           {actionLabel && onAction && (
-            <Button variant="primary" onClick={onAction}>
+            <Button variant="primary" size="md" onClick={onAction}>
               {actionLabel}
             </Button>
           )}
           {secondaryLabel && onSecondary && (
-            <Button variant="tonal" onClick={onSecondary}>
+            <Button variant="outline" size="md" onClick={onSecondary}>
               {secondaryLabel}
             </Button>
           )}
         </div>
       )}
-    </Card>
+    </div>
   );
 }

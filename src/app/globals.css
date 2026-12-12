@@ -1,169 +1,276 @@
 @import "tailwindcss";
 
-@theme inline {
-  /* ===== Alpine Forest Colors (100m_trail_design_system.md) ===== */
-  --color-primary: #012D1D;
-  --color-on-primary: #FFFFFF;
-  --color-primary-container: #1B4332;
-  --color-on-primary-container: #C1ECD4;
+/* ==========================================================================
+   Blazzie Design Tokens — Summit Ridge (Light) × Night-Stage (Dark)
+   Zero <12px text floor · Hairline architecture · High Contrast safe
+   ========================================================================== */
 
-  --color-secondary: #A73918;
-  --color-on-secondary: #FFFFFF;
-  --color-secondary-container: #FFDBD1;
-  --color-on-secondary-container: #601500;
+:root {
+  color-scheme: light dark;
+  --ground: #F5FBF5;
+  --surface: #FFFFFF;
+  --surface-tint: #EAF3EB;
+  --ink: #111A15;
+  --ink-2: #3B4A41;
+  --rule: #C5D1C8;
 
-  --color-tertiary: #002D1C;
-  --color-on-tertiary: #FFFFFF;
-  --color-tertiary-container: #B1F0CE;
-  --color-on-tertiary-container: #003824;
+  /* Alpine Forest Pine (Light Primary) */
+  --accent: #012D1D;
+  --accent-hover: #14402E;
+  --accent-ink: #FFFFFF;
+  --accent-soft: #D7F1E2;
+  --accent-soft-ink: #012D1D;
 
-  --color-error: #BA1A1A;
-  --color-on-error: #FFFFFF;
-  --color-error-container: #FFDAD6;
-  --color-on-error-container: #93000A;
+  /* Trail Blaze Terracotta (D+ & Alerts) */
+  --blaze: #A73918;
+  --blaze-ink: #FFFFFF;
+  --blaze-soft: #FBE4DC;
+  --blaze-soft-ink: #6E1C06;
 
-  --color-warning: #904D00;
-  --color-on-warning: #FFFFFF;
-  --color-warning-container: #FFDCC3;
-  --color-on-warning-container: #2F1500;
+  /* Semantic Status */
+  --warn-bg: #FFF1E3;
+  --warn-ink: #5A2E00;
+  --warn-border: #A73918;
+  --ok-bg: #D5F5D4;
+  --ok-ink: #073812;
+  --ok-dot: #15803D;
+  --danger: #B3261E;
+  --danger-soft: #FCE8E6;
 
-  --color-success: #1B6D24;
-  --color-on-success: #FFFFFF;
-  --color-success-container: #A3F69C;
-  --color-on-success-container: #002204;
+  /* Topbar & Horizon */
+  --topbar-bg: #012D1D;
+  --topbar-border: rgba(193, 236, 212, 0.22);
+  --topbar-ink: #FFFFFF;
+  --topbar-muted: #C1ECD4;
+  --topbar-focus: #C1ECD4;
+  --phase-active: #C1ECD4;
 
-  --color-background: #F3FBF3;
-  --color-on-background: #161D19;
-  --color-surface: #F3FBF3;
-  --color-surface-dim: #D4DCD4;
-  --color-surface-bright: #FFFFFF;
-  --color-surface-container-lowest: #FFFFFF;
-  --color-surface-container-low: #EEF6EE;
-  --color-surface-container: #E8F0E8;
-  --color-surface-container-high: #E2EAE2;
-  --color-surface-container-highest: #DDE5DD;
-  --color-on-surface: #161D19;
-  --color-surface-variant: #DDE4DE;
-  --color-on-surface-variant: #414844;
-  --color-outline: #717973;
-  --color-outline-variant: #C1C8C2;
-  --color-inverse-surface: #2B322D;
-  --color-inverse-on-surface: #EBF3EB;
-  --color-inverse-primary: #A5D0B9;
+  --horizon-bg: #012D1D;
+  --horizon-scrim: linear-gradient(
+      95deg,
+      rgba(1, 45, 29, 0.88) 0%,
+      rgba(1, 45, 29, 0.62) 44%,
+      rgba(1, 45, 29, 0.36) 66%,
+      rgba(1, 45, 29, 0.72) 100%
+    ),
+    linear-gradient(to top, rgba(1, 45, 29, 0.82) 0%, rgba(1, 45, 29, 0.08) 52%);
 
-  /* ===== Typography Families ===== */
-  --font-display: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
-  --font-headline: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
-  --font-title: var(--font-be-vietnam), ui-sans-serif, system-ui, sans-serif;
-  --font-body: var(--font-be-vietnam), ui-sans-serif, system-ui, sans-serif;
-  --font-label: var(--font-be-vietnam), ui-sans-serif, system-ui, sans-serif;
-  --font-sans: var(--font-be-vietnam), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+  /* Chart tokens */
+  --chart-grid: #D5E0D7;
+  --chart-plan: #627369;
+  --chart-km: #012D1D;
+  --chart-elev: #A73918;
+  --chart-bar: rgba(1, 45, 29, 0.14);
+  --chart-bar-deload: rgba(167, 57, 24, 0.24);
+  --chart-deload: rgba(1, 45, 29, 0.045);
 
-  /* ===== Typography Scale ===== */
-  --text-display-lg: 2.5rem;
-  --text-display-lg--line-height: 2.75rem;
-  --text-display-lg--letter-spacing: -0.047rem;
-  --text-display-lg--font-weight: 700;
-
-  --text-display-lg-mobile: 1.75rem;
-  --text-display-lg-mobile--line-height: 2.125rem;
-  --text-display-lg-mobile--letter-spacing: -0.031rem;
-  --text-display-lg-mobile--font-weight: 700;
-
-  --text-headline-lg: 1.75rem;
-  --text-headline-lg--line-height: 2.125rem;
-  --text-headline-lg--letter-spacing: -0.022rem;
-  --text-headline-lg--font-weight: 700;
-
-  --text-headline-md: 1.375rem;
-  --text-headline-md--line-height: 1.75rem;
-  --text-headline-md--letter-spacing: -0.016rem;
-  --text-headline-md--font-weight: 600;
-
-  --text-title-lg: 1.125rem;
-  --text-title-lg--line-height: 1.5rem;
-  --text-title-lg--letter-spacing: -0.009rem;
-  --text-title-lg--font-weight: 600;
-
-  --text-title-md: 1rem;
-  --text-title-md--line-height: 1.375rem;
-  --text-title-md--font-weight: 600;
-
-  --text-body-lg: 1rem;
-  --text-body-lg--line-height: 1.5rem;
-  --text-body-lg--font-weight: 400;
-
-  --text-body-md: 0.875rem;
-  --text-body-md--line-height: 1.25rem;
-  --text-body-md--font-weight: 400;
-
-  --text-label-lg: 0.875rem;
-  --text-label-lg--line-height: 1.25rem;
-  --text-label-lg--letter-spacing: 0.006rem;
-  --text-label-lg--font-weight: 600;
-
-  --text-label-md: 0.75rem;
-  --text-label-md--line-height: 1rem;
-  --text-label-md--letter-spacing: 0.0125rem;
-  --text-label-md--font-weight: 600;
-
-  --text-label-sm: 0.6875rem;
-  --text-label-sm--line-height: 0.875rem;
-  --text-label-sm--letter-spacing: 0.01875rem;
-  --text-label-sm--font-weight: 500;
-
-  --text-mono-lg: 1.5rem;
-  --text-mono-lg--line-height: 1.875rem;
-  --text-mono-lg--letter-spacing: -0.016rem;
-  --text-mono-lg--font-weight: 700;
-
-  --text-mono-md: 0.875rem;
-  --text-mono-md--line-height: 1.25rem;
-  --text-mono-md--font-weight: 700;
-
-  --text-mono-sm: 0.75rem;
-  --text-mono-sm--line-height: 1rem;
-  --text-mono-sm--font-weight: 400;
-
-  /* ===== Spacing Tokens ===== */
-  --spacing-gutter-xs: 4px;
-  --spacing-gutter-sm: 8px;
-  --spacing-gutter-md: 16px;
-  --spacing-gutter-lg: 24px;
-  --spacing-gutter-xl: 32px;
-  --spacing-section: 40px;
-  --spacing-page-margin: 24px;
-
-  /* ===== Shapes (Stitch: sm=6px, DEFAULT=12px, md=16px, lg=20px, full=9999px) ===== */
-  --radius-sm: 6px;
-  --radius: 12px;
-  --radius-md: 16px;
-  --radius-lg: 20px;
-  --radius-full: 9999px;
+  /* Motion */
+  --ease-out-expo: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-@layer utilities {
-  /* Ensure Tailwind v4 .rounded matches Stitch borderRadius.DEFAULT (12px) */
-  .rounded {
-    border-radius: 12px;
+/* Automatic OS Dark Mode (Night-Stage Chronometer) unless explicitly forced Light */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --ground: #09130F;
+    --surface: #0F1D17;
+    --surface-tint: #152820;
+    --ink: #EDF5F0;
+    --ink-2: #A2B9AC;
+    --rule: #233B31;
+
+    --accent: #E59A28;
+    --accent-hover: #F0AD44;
+    --accent-ink: #171005;
+    --accent-soft: rgba(229, 154, 40, 0.16);
+    --accent-soft-ink: #F9D89C;
+
+    --blaze: #F08A5D;
+    --blaze-ink: #1C0A04;
+    --blaze-soft: rgba(240, 138, 93, 0.18);
+    --blaze-soft-ink: #FFC3A8;
+
+    --warn-bg: rgba(229, 154, 40, 0.14);
+    --warn-ink: #F9D89C;
+    --warn-border: #E59A28;
+    --ok-bg: rgba(88, 214, 141, 0.16);
+    --ok-ink: #7EE8A8;
+    --ok-dot: #58D68D;
+    --danger: #F28B82;
+    --danger-soft: rgba(242, 139, 130, 0.16);
+
+    --topbar-bg: #0B1712;
+    --topbar-border: #233B31;
+    --topbar-ink: #EDF5F0;
+    --topbar-muted: #A2B9AC;
+    --topbar-focus: #E59A28;
+    --phase-active: #E59A28;
+
+    --horizon-bg: #0B1712;
+    --horizon-scrim: linear-gradient(
+        95deg,
+        rgba(9, 19, 15, 0.90) 0%,
+        rgba(9, 19, 15, 0.64) 44%,
+        rgba(9, 19, 15, 0.42) 66%,
+        rgba(9, 19, 15, 0.80) 100%
+      ),
+      linear-gradient(to top, rgba(9, 19, 15, 0.86) 0%, rgba(9, 19, 15, 0.10) 52%);
+
+    --chart-grid: #1E332A;
+    --chart-plan: #7A9486;
+    --chart-km: #EDF5F0;
+    --chart-elev: #E59A28;
+    --chart-bar: rgba(237, 245, 240, 0.14);
+    --chart-bar-deload: rgba(229, 154, 40, 0.28);
+    --chart-deload: rgba(229, 154, 40, 0.06);
   }
+}
+
+/* Explicit Dark Theme Override */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ground: #09130F;
+  --surface: #0F1D17;
+  --surface-tint: #152820;
+  --ink: #EDF5F0;
+  --ink-2: #A2B9AC;
+  --rule: #233B31;
+
+  --accent: #E59A28;
+  --accent-hover: #F0AD44;
+  --accent-ink: #171005;
+  --accent-soft: rgba(229, 154, 40, 0.16);
+  --accent-soft-ink: #F9D89C;
+
+  --blaze: #F08A5D;
+  --blaze-ink: #1C0A04;
+  --blaze-soft: rgba(240, 138, 93, 0.18);
+  --blaze-soft-ink: #FFC3A8;
+
+  --warn-bg: rgba(229, 154, 40, 0.14);
+  --warn-ink: #F9D89C;
+  --warn-border: #E59A28;
+  --ok-bg: rgba(88, 214, 141, 0.16);
+  --ok-ink: #7EE8A8;
+  --ok-dot: #58D68D;
+  --danger: #F28B82;
+  --danger-soft: rgba(242, 139, 130, 0.16);
+
+  --topbar-bg: #0B1712;
+  --topbar-border: #233B31;
+  --topbar-ink: #EDF5F0;
+  --topbar-muted: #A2B9AC;
+  --topbar-focus: #E59A28;
+  --phase-active: #E59A28;
+
+  --horizon-bg: #0B1712;
+  --horizon-scrim: linear-gradient(
+      95deg,
+      rgba(9, 19, 15, 0.90) 0%,
+      rgba(9, 19, 15, 0.64) 44%,
+      rgba(9, 19, 15, 0.42) 66%,
+      rgba(9, 19, 15, 0.80) 100%
+    ),
+    linear-gradient(to top, rgba(9, 19, 15, 0.86) 0%, rgba(9, 19, 15, 0.10) 52%);
+
+  --chart-grid: #1E332A;
+  --chart-plan: #7A9486;
+  --chart-km: #EDF5F0;
+  --chart-elev: #E59A28;
+  --chart-bar: rgba(237, 245, 240, 0.14);
+  --chart-bar-deload: rgba(229, 154, 40, 0.28);
+  --chart-deload: rgba(229, 154, 40, 0.06);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+@theme inline {
+  --font-sans: var(--font-archivo), system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-display: var(--font-archivo), system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-mono: var(--font-ibm-plex-mono), ui-monospace, Consolas, Menlo, monospace;
+}
+
+html {
+  scrollbar-gutter: stable;
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  width: 100%;
+  overflow-x: clip;
+  background-color: var(--ground);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.48;
+  -webkit-font-smoothing: antialiased;
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
+/* Focus rings visible across keyboard navigation & High Contrast */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+header :focus-visible,
+[data-dark-surface="true"] :focus-visible {
+  outline: 2px solid var(--topbar-focus);
+  outline-offset: 2px;
+}
+
+/* Signature 1: Self-drawing cumulative telemetry curve */
+.blazzie-draw-line {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: blazzieDraw 1.25s var(--ease-out-expo) forwards;
+}
+
+@keyframes blazzieDraw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  .blazzie-draw-line {
+    animation: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Windows High Contrast (forced-colors) active-state & legend preservation */
+@media (forced-colors: active) {
+  button[aria-current="page"],
+  button[role="tab"][aria-selected="true"],
+  button[aria-pressed="true"] {
+    forced-color-adjust: none;
+    background-color: Highlight !important;
+    color: HighlightText !important;
+    border: 2px solid Highlight !important;
+  }
+
+  .hc-legend-swatch {
+    border-top: 2px solid CanvasText !important;
   }
 }
 
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
 }
 
 ::-webkit-scrollbar-track {
@@ -171,10 +278,6 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #C1C8C2;
+  background: var(--rule);
   border-radius: 9999px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: #717973;
 }

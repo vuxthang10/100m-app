@@ -1,6 +1,6 @@
 import React from 'react';
 
-type TagTone = 'surface' | 'primary' | 'secondary' | 'muted';
+type TagTone = 'primary' | 'secondary' | 'muted' | 'surface';
 
 interface TagProps {
   tone?: TagTone;
@@ -9,17 +9,20 @@ interface TagProps {
 }
 
 const TONE_CLASSES: Record<TagTone, string> = {
+  primary:
+    'bg-[var(--accent-soft)] text-[var(--accent-soft-ink)] border border-[var(--rule)]',
+  secondary:
+    'bg-[var(--blaze-soft)] text-[var(--blaze-soft-ink)] border border-transparent',
+  muted:
+    'bg-[var(--surface-tint)] text-[var(--ink-2)] border border-[var(--rule)]',
   surface:
-    'bg-surface-container-lowest border border-outline-variant text-on-surface',
-  primary: 'bg-primary-container text-on-primary-container',
-  secondary: 'bg-secondary-container text-on-secondary-container',
-  muted: 'bg-surface-container text-on-surface',
+    'bg-[var(--surface)] text-[var(--ink-2)] border border-[var(--rule)]',
 };
 
 export function Tag({ tone = 'surface', className = '', children }: TagProps) {
   return (
     <span
-      className={`inline-flex items-center px-gutter-sm py-gutter-xs rounded-full font-label text-label-sm ${TONE_CLASSES[tone]} ${className}`}
+      className={`inline-flex items-center px-2.5 py-1 rounded-[6px] text-xs leading-tight font-medium ${TONE_CLASSES[tone]} ${className}`}
     >
       {children}
     </span>

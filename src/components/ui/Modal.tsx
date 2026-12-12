@@ -37,24 +37,24 @@ export function Modal({
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-50 bg-on-surface/50 flex items-end sm:items-center justify-center p-0 sm:p-gutter-md"
+      className="fixed inset-0 z-50 bg-black/55 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4"
     >
       <div
         className={`w-full ${
           size === 'md' ? 'sm:max-w-md' : 'sm:max-w-lg'
-        } bg-surface-container-lowest rounded-t-lg sm:rounded-md p-gutter-md sm:p-gutter-lg flex flex-col gap-gutter-md border-t sm:border border-outline-variant max-h-[90vh] overflow-y-auto`}
+        } bg-[var(--surface)] text-[var(--ink)] rounded-t-[14px] sm:rounded-[12px] p-5 sm:p-6 flex flex-col gap-4 border-t sm:border border-[var(--rule)] max-h-[90vh] overflow-y-auto shadow-xl`}
       >
-        <div className="flex items-center justify-between gap-gutter-sm">
-          <h2 className="font-headline text-title-lg sm:text-headline-md text-on-surface">
+        <div className="flex items-center justify-between gap-3 pb-3 border-b border-[var(--rule)]">
+          <h2 className="text-lg font-bold tracking-tight text-[var(--ink)]">
             {title}
           </h2>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Đóng"
-            className="p-gutter-xs rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors duration-100"
+            aria-label="Đóng hộp thoại"
+            className="min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-[8px] border border-[var(--rule)] text-[var(--ink-2)] hover:text-[var(--ink)] hover:bg-[var(--surface-tint)] cursor-pointer transition-colors"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
         {children}

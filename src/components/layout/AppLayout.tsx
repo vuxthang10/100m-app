@@ -1,94 +1,80 @@
 'use client';
 
 import React from 'react';
-import { Calendar, Flag, LayoutDashboard, Mountain } from 'lucide-react';
-import { Badge } from '@/components/ui';
-import { MockRaceItem, NavTabId, ViewMode } from '@/data/mockData';
+import { Calendar, Flag, LayoutDashboard, Moon, Sun } from 'lucide-react';
+import { NavTabId, ViewMode } from '@/data/mockData';
+
+export type ThemeChoice = 'system' | 'light' | 'dark';
 
 interface AppLayoutProps {
   activeTab: NavTabId;
   onSelectTab: (tab: NavTabId) => void;
-  targetRace: MockRaceItem;
   corosSyncLabel: string;
   viewMode: ViewMode;
   onChangeViewMode: (mode: ViewMode) => void;
+  effectiveTheme: 'light' | 'dark';
+  onToggleTheme: () => void;
   children: React.ReactNode;
 }
 
 const NAV_ITEMS: Array<{
   id: NavTabId;
   label: string;
-  mobileSubtitle: string;
   icon: React.ComponentType<{ className?: string }>;
 }> = [
-  {
-    id: 'dashboard',
-    label: 'Dashboard',
-    mobileSubtitle: 'Mình đang ở đâu?',
-    icon: LayoutDashboard,
-  },
-  {
-    id: 'training',
-    label: 'Training',
-    mobileSubtitle: 'Hôm nay tập gì?',
-    icon: Calendar,
-  },
-  {
-    id: 'races',
-    label: 'Races',
-    mobileSubtitle: 'Sắp đối mặt với gì?',
-    icon: Flag,
-  },
+  { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+  { id: 'training', label: 'Training', icon: Calendar },
+  { id: 'races', label: 'Races', icon: Flag },
 ];
 
 const VIEW_MODE_OPTIONS: Array<{ id: ViewMode; label: string }> = [
   { id: 'ready', label: 'Dữ liệu' },
   { id: 'loading', label: 'Loading' },
   { id: 'empty', label: 'Trống' },
+  { id: 'error', label: 'Lỗi đồng bộ' },
 ];
 
 export function AppLayout({
   activeTab,
   onSelectTab,
-  targetRace,
   corosSyncLabel,
   viewMode,
   onChangeViewMode,
+  effectiveTheme,
+  onToggleTheme,
   children,
 }: AppLayoutProps) {
-  const activeMeta = NAV_ITEMS.find((item) => item.id === activeTab) ?? NAV_ITEMS[0];
+  const isDark = effectiveTheme === 'dark';
 
   return (
-    <div className="min-h-screen flex flex-col bg-surface text-on-surface">
-      {/* ================= SHARED DESKTOP TOP NAVIGATION BAR (100% matching Stitch *_desktop/code.html) ================= */}
-      <header className="hidden md:block sticky top-0 z-30 bg-surface-container-lowest border-b border-outline-variant px-gutter-lg py-gutter-sm">
-        <div className="max-w-[1160px] mx-auto flex items-center justify-between gap-gutter-lg">
-          {/* Left: Brand */}
+    <div className="min-h-screen flex flex-col bg-[var(--ground)] text-[var(--ink)]">
+      {/* ================= STICKY ALPINE TOPBAR ================= */}
+      <header className="sticky top-0 z-30 bg-[var(--topbar-bg)] text-[var(--topbar-ink)] border-b border-[var(--topbar-border)]">
+        <div className="max-w-[1280px] mx-auto px-4 md:px-6 py-2.5 flex items-center justify-between gap-3">
+          {/* Brand */}
           <button
             type="button"
             onClick={() => onSelectTab('dashboard')}
-            className="flex items-center gap-gutter-sm shrink-0 text-left cursor-pointer"
+            className="inline-flex items-center gap-2.5 shrink-0 cursor-pointer border border-transparent rounded-[8px] py-0.5 pr-1.5 text-left"
           >
-            <span className="w-9 h-9 rounded-[12px] bg-primary text-on-primary inline-flex items-center justify-center">
-              <Mountain className="w-5 h-5" aria-hidden="true" />
+            <span
+              className={`w-7 h-7 rounded-[6px] inline-flex items-center justify-center font-extrabold text-[13px] tracking-tight ${
+                isDark
+                  ? 'bg-[#E59A28] text-[#171005]'
+                  : 'bg-[#C1ECD4] text-[#012D1D]'
+              }`}
+              aria-hidden="true"
+            >
+              B
             </span>
-            <div className="flex flex-col">
-              <span className="font-headline text-title-md text-on-surface leading-tight">
-                100M Trail
-              </span>
-              <span className="font-label text-label-sm text-on-surface-variant">
-                Blazzie · Chuẩn bị 100 Mile
-              </span>
-            </div>
+            <span className="font-extrabold text-[16px] tracking-[-0.025em] text-[var(--topbar-ink)]">
+              Blazzie
+            </span>
           </button>
 
-          {/* Center: 3-Item Loop Navigation */}
-          <nav
-            aria-label="Điều hướng chính"
-            className="flex items-center gap-gutter-xs bg-surface-container p-gutter-xs rounded-[12px] border border-outline-variant"
-          >
+          {/* Desktop 3-Tab Loop */}
+          <nav aria-label="Điều hướng chính" className="hidden md:flex items-center gap-1">
             {NAV_ITEMS.map((item) => {
-              const Icon = item.icon;
               const isActive = activeTab === item.id;
               return (
                 <button
@@ -97,108 +83,124 @@ export function AppLayout({
                   type="button"
                   aria-current={isActive ? 'page' : undefined}
                   onClick={() => onSelectTab(item.id)}
-                  className={`inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-xs rounded-[6px] font-label text-label-md transition-colors duration-100 cursor-pointer ${
+                  className={`min-h-[34px] px-3.5 py-1.5 rounded-[8px] text-[13px] font-semibold transition-colors duration-100 cursor-pointer border ${
                     isActive
-                      ? 'bg-primary text-on-primary'
-                      : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-lowest'
+                      ? isDark
+                        ? 'bg-[#E59A28] text-[#171005] border-transparent'
+                        : 'bg-white text-[#012D1D] border-transparent'
+                      : 'border-transparent text-[var(--topbar-muted)] hover:text-white hover:bg-white/10'
                   }`}
                 >
-                  <Icon className="w-4 h-4" aria-hidden="true" />
-                  <span>{item.label}</span>
+                  {item.label}
                 </button>
               );
             })}
           </nav>
 
-          {/* Right: Target Countdown + Coros MCP Status */}
-          <div className="flex items-center gap-gutter-sm shrink-0">
+          {/* Right Status + Theme Switch */}
+          <div className="flex items-center gap-2 shrink-0">
             <button
+              id="btn-theme-toggle"
               type="button"
-              onClick={() => onSelectTab('races')}
-              className="hidden lg:inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-surface-container-low border border-outline-variant hover:border-primary font-mono text-mono-sm text-on-surface tabular-nums cursor-pointer transition-colors duration-100"
+              onClick={onToggleTheme}
+              aria-label={isDark ? 'Chuyển sang giao diện Sáng Summit Ridge' : 'Chuyển sang giao diện Tối Night-Stage'}
+              title={isDark ? 'Chế độ Sáng (Summit Ridge)' : 'Chế độ Tối (Night-Stage)'}
+              className="min-h-[34px] min-w-[34px] px-2.5 py-1 rounded-[8px] border border-white/25 bg-white/10 hover:bg-white/15 text-[var(--topbar-ink)] inline-flex items-center justify-center gap-1.5 text-xs font-semibold cursor-pointer transition-colors"
             >
-              <span>
-                {targetRace.shortCode} · {targetRace.daysCountdown}d
-              </span>
+              {isDark ? (
+                <>
+                  <Sun className="w-3.5 h-3.5 text-[#E59A28]" aria-hidden="true" />
+                  <span className="hidden sm:inline">Sáng</span>
+                </>
+              ) : (
+                <>
+                  <Moon className="w-3.5 h-3.5 text-[#C1ECD4]" aria-hidden="true" />
+                  <span className="hidden sm:inline">Tối</span>
+                </>
+              )}
             </button>
-            <Badge
-              variant="success"
-              dot
-              title="Vertix 2S · Không dùng Strava API cho phần AI"
-            >
-              <span>{corosSyncLabel}</span>
-            </Badge>
-          </div>
-        </div>
-      </header>
 
-      {/* ================= SHARED MOBILE TOP HEADER (100% matching Stitch *_mobile/code.html) ================= */}
-      <header className="md:hidden sticky top-0 z-30 bg-surface border-b border-outline-variant px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm">
-        <div className="flex items-center gap-gutter-sm min-w-0">
-          <span className="w-8 h-8 rounded-[12px] bg-primary text-on-primary inline-flex items-center justify-center shrink-0">
-            <Mountain className="w-4 h-4" aria-hidden="true" />
-          </span>
-          <div className="flex flex-col min-w-0">
-            <span className="font-headline text-title-md text-on-surface leading-tight truncate">
-              100M Trail
-            </span>
-            <span className="font-label text-label-sm text-on-surface-variant truncate">
-              {activeMeta.mobileSubtitle}
+            <span
+              title={
+                viewMode === 'error'
+                  ? 'Kết nối Coros MCP tạm gián đoạn · Có thể log thủ công'
+                  : viewMode === 'empty'
+                    ? 'Chưa đồng bộ dữ liệu từ Coros MCP'
+                    : 'Đồng bộ từ Coros Vertix 2S qua Coros MCP · Không dùng Strava API cho AI'
+              }
+              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full border font-mono text-xs font-semibold tabular-nums whitespace-nowrap ${
+                viewMode === 'error'
+                  ? 'bg-[#A73918]/30 border-[#F4A261]/60 text-[#FFD9C4]'
+                  : viewMode === 'empty'
+                    ? 'bg-white/5 border-white/20 text-[#C1ECD4]/85'
+                    : 'bg-white/10 border-white/20 text-[#E2F8EB]'
+              }`}
+            >
+              <span
+                className={`w-2 h-2 rounded-full shrink-0 ${
+                  viewMode === 'error'
+                    ? 'bg-[#F4A261]'
+                    : viewMode === 'empty'
+                      ? 'border border-[#C1ECD4]'
+                      : 'bg-[#6EE787]'
+                }`}
+                aria-hidden="true"
+              />
+              <span>
+                {viewMode === 'error'
+                  ? 'Coros · Lỗi'
+                  : viewMode === 'empty'
+                    ? 'Chưa đồng bộ'
+                    : corosSyncLabel}
+              </span>
             </span>
           </div>
         </div>
-        <Badge variant="success" dot>
-          <span>{corosSyncLabel}</span>
-        </Badge>
       </header>
 
       {/* ================= MAIN CONTENT ================= */}
-      <main className="flex-1 px-gutter-md md:px-gutter-lg py-gutter-md md:py-gutter-lg pb-24 md:pb-gutter-xl">
-        <div
-          className={`mx-auto ${
-            activeTab === 'dashboard' ? 'max-w-[1000px]' : 'max-w-[1040px]'
-          }`}
-        >
-          {children}
+      <main className="flex-1 w-full pb-20 md:pb-8">
+        {children}
 
-          {/* Subtle bottom UI Preview State Switcher (unobtrusive, out of Stitch Header) */}
-          <footer className="mt-gutter-xl pt-gutter-md border-t border-outline-variant/60 flex flex-wrap items-center justify-between gap-gutter-sm text-label-sm text-on-surface-variant">
-            <span className="font-mono">Blazzie · 100M Trail Alpine Forest</span>
-            <div className="flex items-center gap-gutter-xs">
-              <span>Trạng thái UI:</span>
-              <div
-                role="group"
-                aria-label="Chuyển trạng thái hiển thị UI"
-                className="inline-flex bg-surface-container p-0.5 rounded-[8px] border border-outline-variant gap-0.5"
-              >
-                {VIEW_MODE_OPTIONS.map((opt) => {
-                  const active = viewMode === opt.id;
-                  return (
-                    <button
-                      key={opt.id}
-                      id={`view-mode-${opt.id}`}
-                      type="button"
-                      onClick={() => onChangeViewMode(opt.id)}
-                      className={`px-2 py-0.5 rounded-[6px] font-label text-label-sm transition-colors duration-100 cursor-pointer ${
-                        active
-                          ? 'bg-surface-container-lowest text-on-surface font-semibold'
-                          : 'text-on-surface-variant hover:text-on-surface'
-                      }`}
-                    >
-                      {opt.label}
-                    </button>
-                  );
-                })}
-              </div>
+        {/* Quiet Footer: Policy + Reachable UI States */}
+        <footer className="max-w-[1280px] mx-auto px-4 md:px-6 mt-8 pt-4 border-t border-[var(--rule)] flex flex-wrap items-center justify-between gap-3 text-xs text-[var(--ink-2)]">
+          <span className="font-mono tabular-nums">
+            Blazzie · 100M Trail · Coros MCP (No Strava AI)
+          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span>Trạng thái:</span>
+            <div
+              role="group"
+              aria-label="Chuyển trạng thái hiển thị UI"
+              className="inline-flex flex-wrap bg-[var(--surface-tint)] p-0.5 rounded-[8px] border border-[var(--rule)] gap-0.5"
+            >
+              {VIEW_MODE_OPTIONS.map((opt) => {
+                const active = viewMode === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    id={`view-mode-${opt.id}`}
+                    type="button"
+                    onClick={() => onChangeViewMode(opt.id)}
+                    className={`min-h-[28px] px-2.5 py-1 rounded-[6px] text-xs font-semibold transition-colors duration-100 cursor-pointer border ${
+                      active
+                        ? 'bg-[var(--surface)] text-[var(--ink)] border-[var(--rule)]'
+                        : 'border-transparent text-[var(--ink-2)] hover:text-[var(--ink)]'
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
             </div>
-          </footer>
-        </div>
+          </div>
+        </footer>
       </main>
 
-      {/* ================= SHARED MOBILE BOTTOM NAVIGATION (100% matching Stitch *_mobile/code.html) ================= */}
+      {/* ================= MOBILE BOTTOM NAVIGATION ================= */}
       <nav
-        aria-label="Điều hướng chính Mobile"
-        className="md:hidden fixed bottom-0 inset-x-0 bg-surface-container-lowest border-t border-outline-variant z-40 grid grid-cols-3"
+        aria-label="Điều hướng di động"
+        className="md:hidden fixed bottom-0 inset-x-0 z-40 grid grid-cols-3 bg-[var(--surface)] border-t border-[var(--rule)] pb-[env(safe-area-inset-bottom)]"
       >
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
@@ -210,14 +212,14 @@ export function AppLayout({
               type="button"
               aria-current={isActive ? 'page' : undefined}
               onClick={() => onSelectTab(item.id)}
-              className={`flex flex-col items-center justify-center py-gutter-sm gap-gutter-xs font-label transition-colors duration-100 cursor-pointer ${
+              className={`relative min-h-[54px] flex flex-col items-center justify-center gap-1 py-2 text-xs font-bold transition-colors duration-100 cursor-pointer border-t-2 ${
                 isActive
-                  ? 'text-primary font-semibold'
-                  : 'text-on-surface-variant hover:text-on-surface'
+                  ? 'border-[var(--accent)] text-[var(--accent)] bg-[var(--surface-tint)]/40'
+                  : 'border-transparent text-[var(--ink-2)] hover:text-[var(--ink)]'
               }`}
             >
-              <Icon className="w-5 h-5" aria-hidden="true" />
-              <span className="text-label-sm">{item.label}</span>
+              <Icon className="w-4 h-4" aria-hidden="true" />
+              <span>{item.label}</span>
             </button>
           );
         })}
